@@ -319,42 +319,8 @@
         </aside>
 
         <!-- Main Content -->
-        <main class="main-content">
-
-            <h1><i class="fa-solid fa-chart-pie"></i> Inventory Reports</h1>
-            <p class="subtitle">View stock levels, issued goods, received goods, and damage reports</p>
-
-            <!-- Filters -->
-            <div class="filters">
-                <select id="reportType" onchange="filterReport()">
-                    <option value="all">All Reports</option>
-
-
-                    <option value="received">Received Goods</option>
-                    <option value="issued">Issued Goods</option>
-
-
-                </select>
-            </div>
-
-            <!-- Report Table -->
-            <div class="table-card">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>Product</th>
-                            <th>Category</th>
-                            <th>Quantity</th>
-                            <th>Total Cost</th>
-                            <th>Type</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody id="reportTable"></tbody>
-                </table>
-            </div>
-
+        <main class="main-content" style="display: flex; justify-content: center; align-items: center; min-height: 100vh; background: none;">
+            <iframe title="new" width="600" height="373.5" src="https://app.powerbi.com/view?r=eyJrIjoiMjFhZGNjZGEtZjExZC00MWQ0LWIyMzAtYjA0NzM1YThjYjdkIiwidCI6ImM5ZDkxZTM2LTIzY2MtNGZkOC04ZDQyLTZmM2MxYmQ2MzJjYSIsImMiOjZ9" frameborder="0" allowFullScreen="true"></iframe>
         </main>
     </div>
 
