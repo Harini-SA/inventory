@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Admin Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+      transition: .3 ease;
+    }
+
+    body {
+      background: #eef3fb;
+      color: #1f2937;
+    }
+
+    .container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 240px;
+      background:
+        radial-gradient(circle at top right, #60a5fa33, transparent 40%),
+        linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: white;
+      padding: 20px;
+      height: 100%;
+      position: fixed;
+      box-shadow: 4px 0 20px rgba(0, 0, 0, .4);
+    }
+
+    .logo {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 600;
+      color: white;
+      margin-bottom: 30px;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      padding: 20px 0;
+      background: #0f172a;
+      margin: -20px -20px 30px -20px;
+      color: white;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .sidebar ul {
+      list-style: none;
+    }
+
+    .sidebar ul li {
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      color: white;
+    }
+
+    .sidebar ul li i {
+      font-size: 16px;
+    }
+
+    .sidebar ul li:hover {
+      background: #1e40af;
+      transform: translateX(6px);
+      color: white;
+    }
+
+    .sidebar ul li.active {
+      background: #1e40af;
+      color: white;
+    }
+
+    .sidebar ul li.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 4px;
+      height: 100%;
+      background: #38bdf8;
+      border-radius: 0 8px 8px 0;
+      box-shadow: 0 0 10px #38bdf8;
+    }
+
+    .sidebar ul li.active i {
+      color: #38bdf8;
+      filter: drop-shadow(0 0 6px #38bdf8);
+    }
+
+    .sidebar .sidebar-badge {
+      background: #a855f7;
+      color: white;
+      font-size: 11px;
+      font-weight: bold;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      right: 15px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      animation: blink 1.5s infinite ease-in-out;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+
+    .sidebar .logout {
+      background: #dc2626;
+      margin-top: 40px;
+      color: white;
+    }
+
+    .main-content {
+      flex: 1;
+      margin-left: 240px;
+      padding: 30px;
+      min-height: 100vh;
+      width: 100%;
+      animation: fade .6s ease;
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+
+
+
+    .search {
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: 1px solid #cbd5e1;
+      outline: none;
+    }
+
+    .header {
+      font-size: 24px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .clock {
+      font-size: 14px;
+      color: #64748b;
+      font-family: 'Courier New', monospace;
+      padding: 8px 15px;
+      background: white;
+      border-radius: 6px;
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.05);
+    }
+
+    .notification-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      background: white;
+      border-radius: 6px;
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.05);
+      font-size: 14px;
+      color: #0f172a;
+    }
+
+    .notification-icon {
+      font-size: 16px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.6;
+      }
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: white;
+      padding: 22px;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, .2);
+    }
+
+    /* ===== Colored Cards ===== */
+    .card.products {
+      border-left: 5px solid #2563eb;
+    }
+
+    .card.stock {
+      border-left: 5px solid #16a34a;
+    }
+
+    .card.low {
+      border-left: 5px solid #f59e0b;
+    }
+
+    .card.expired {
+      border-left: 5px solid #dc2626;
+    }
+
+    .card h3 {
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    .card p {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1e40af;
+      margin-top: 8px;
+    }
+
+    .section {
+      background: white;
+      padding: 22px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 10 25px rgba(0, 0, 0, 0.08);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    th {
+      color: #64748b;
+      padding: 12px;
+      border-bottom: 2px solid #e5e7eb;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: center;
+    }
+
+    tr:hover {
+      background: #f1f5ff;
+      transform: scale(1.01);
+    }
+
+    .status-pending {
+
+      color: orange;
+      font-weight: bold;
+    }
+
+    .status-approved {
+      background: #dcfce7;
+      color: #15803d;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    .status-rejected {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    button {
+      padding: 6px 16px;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+      margin: 0 2px;
+    }
+
+    .view {
+      background: #16a34a;
+      color: white;
+    }
+
+    button:hover {
+      opacity: .85;
+    }
+
+    @media(max-width:900px) {
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media(max-width:600px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main {
+        margin-left: 0;
+      }
+    }
+
+    /* ===== Toast Notifications ===== */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: white;
+      padding: 16px 20px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      min-width: 300px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: all;
+      animation: slideInRight 0.3s ease-out;
+    }
+
+    .toast.success {
+      border-left: 4px solid #22c55e;
+    }
+
+    .toast.success::before {
+      content: '✓';
+      color: #22c55e;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .toast.error {
+      border-left: 4px solid #ef4444;
+    }
+
+    .toast.error::before {
+      content: '✕';
+      color: #ef4444;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .toast.info {
+      border-left: 4px solid #3b82f6;
+    }
+
+    .toast.info::before {
+      content: 'ℹ';
+      color: #3b82f6;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .toast-message {
+      flex: 1;
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(100px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideOutRight {
+      from {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      to {
+        opacity: 0;
+        transform: translateX(100px);
+      }
+    }
+
+    .toast.removing {
+      animation: slideOutRight 0.3s ease-out forwards;
+    }
+
+    /* ===== Modal ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 9998;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 8px;
+      padding: 30px;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      animation: slideDown 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateY(-50px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-header {
+      margin-bottom: 20px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      color: #0f172a;
+    }
+
+    .modal-body {
+      margin-bottom: 20px;
+      color: #475569;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .modal-footer button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .modal-btn-primary {
+      background: #0f172a;
+      color: white;
+    }
+
+    .modal-btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Confirm Action</h2>
+      </div>
+      <div class="modal-body" id="modalMessage">
+        Are you sure?
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="modal-btn-primary" onclick="confirmModal()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <aside class="sidebar">
+      <h2>Admin Panel</h2>
+      <ul>
+        <li class="active" onclick="goToPage('/admin/dashboard')">
+          <i class="fa-solid fa-chart-line"></i> Dashboard
+        </li>
+
+        <li onclick="goToPage('/admin/create-po-page')">
+          <i class="fa-solid fa-file-circle-plus"></i> Create PO
+        </li>
+
+        <li onclick="goToPage('/admin/inventory')">
+          <i class="fa-solid fa-boxes-stacked"></i> Inventory
+        </li>
+
+        <li onclick="goToPage('/admin/approvals')">
+          <i class="fa-solid fa-check"></i> Approvals
+          <span id="approvalsBadge" class="sidebar-badge" style="display:none;">0</span>
+        </li>
+
+        <li onclick="goToPage('/admin/staff')">
+          <i class="fa-solid fa-users"></i> Staff
+        </li>
+
+        <li onclick="goToPage('/admin/reports')">
+          <i class="fa-solid fa-chart-pie"></i> Reports
+        </li>
+
+        <li onclick="goToPage('/admin/messages')">
+          <i class="fa-solid fa-message"></i> Messages
+          <span id="messagesBadge" class="sidebar-badge" style="display:none;">0</span>
+        </li>
+
+        <li onclick="goToPage('/admin/logs')">
+          <i class="fa-solid fa-clipboard-list"></i> Audit Logs
+        </li>
+
+        <li class="logout" onclick="goToPage('/logout')">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </li>
+      </ul>
+    </aside>
+    <main class="main-content">
+      <div class="header">
+        <div class="div h3">
+          <h3><i class="fa-solid fa-chart-line"></i> ADMIN DASHBOARD</h3>
+        </div>
+        <div class="header-left" style="margin-left: auto;">
+          <div class="clock" id="clock">-- -- ---- | --:-- --</div>
+          <div class="notification-badge">
+            <span class="notification-icon">🔔</span>
+            <span>PENDING REQUESTS (<span id="notificationCount">0</span>)</span>
+          </div>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="card products">
+          <h3>TOTAL PRODUCTS</h3>
+          <p id="totalProducts">0</p>
+        </div>
+        <div class="card stock">
+          <h3>TOTAL STOCK</h3>
+          <p id="totalStock">0</p>
+        </div>
+        <div class="card low">
+          <h3>LOW STOCK</h3>
+          <p id="lowStock">0</p>
+        </div>
+        <div class="card expired" onclick="showExpiredDetails()" style="cursor: pointer;">
+          <h3>EXPIRED</h3>
+          <p id="expired">0</p>
+        </div>
+      </div>
+      <!-- Expired Details Modal -->
+      <div class="modal-overlay" id="expiredModalOverlay">
+        <div class="modal" style="max-width: 600px;">
+          <div class="modal-header">
+            <h2>EXPIRED PRODUCTS</h2>
+          </div>
+          <div class="modal-body">
+            <table style="width: 100%; text-align: left;">
+              <thead>
+                <tr>
+                  <th>PRODUCT</th>
+                  <th>CATEGORY</th>
+                  <th>QTY</th>
+                  <th>EXPIRY DATE</th>
+                </tr>
+              </thead>
+              <tbody id="expiredTableBody">
+                <!-- Dynamic rows -->
+              </tbody>
+            </table>
+          </div>
+          <div class="modal-footer">
+            <button class="modal-btn-primary" onclick="closeExpiredModal()">Close</button>
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <h3>STAFF REQUESTS</h3><br>
+        <table>
+          <thead>
+            <tr>
+              <th>ITEM</th>
+              <th>REQUEST TYPE</th>
+              <th>STATUS</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="requestTable">
+            <!-- Dynamic rows inserted here -->
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+  <script>
+    let modalCallback = null;
+
+    // ========== TOAST NOTIFICATION SYSTEM ==========
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `<span class="toast-message">${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('removing');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // ========== MODAL SYSTEM ==========
+    function showConfirmModal(title, message, callback) {
+      const overlay = document.getElementById('modalOverlay');
+      const titleEl = document.getElementById('modalTitle');
+      const messageEl = document.getElementById('modalMessage');
+
+      titleEl.innerText = title;
+      messageEl.innerText = message;
+      modalCallback = callback;
+
+      overlay.classList.add('show');
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modalOverlay');
+      overlay.classList.remove('show');
+      modalCallback = null;
+    }
+
+    function confirmModal() {
+      if (modalCallback) {
+        modalCallback();
+      }
+      closeModal();
+    }
+
+    // Close modal when clicking overlay
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('modalOverlay').addEventListener('click', (e) => {
+        if (e.target.id === 'modalOverlay') closeModal();
+      });
+    });
+
+    // ========== FORMAT NUMBERS PROFESSIONALLY ==========
+    function formatNumber(num) {
+      return num.toLocaleString('en-US', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      });
+    }
+
+    // ========== IMPROVED ANIMATE NUMBER WITH RAF & EASING ==========
+    function animateNumber(id, targetValue) {
+      const element = document.getElementById(id);
+      if (!element) return;
+
+      let startValue = 0;
+      let currentValue = 0;
+      const duration = 1000; // 1 second animation
+      const startTime = performance.now();
+
+      function easeOutQuad(t) {
+        return 1 - (1 - t) * (1 - t);
+      }
+
+      function animate(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = easeOutQuad(progress);
+
+        currentValue = Math.floor(startValue + (targetValue - startValue) * eased);
+        element.innerText = formatNumber(currentValue);
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          element.innerText = formatNumber(targetValue);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // ========== REAL-TIME CLOCK ==========
+    function updateClock() {
+      const now = new Date();
+      const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      const dayName = days[now.getDay()];
+      const date = now.getDate();
+      const month = months[now.getMonth()];
+      const year = now.getFullYear();
+
+      let hours = now.getHours();
+      const minutes = now.getMinutes().toString().padStart(2, '0');
+      const seconds = now.getSeconds().toString().padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12;
+      hours = hours ? hours : 12;
+      const timeStr = hours + ':' + minutes + ' ' + ampm;
+
+      document.getElementById('clock').innerText = `${dayName} | ${date} ${month} ${year} | ${timeStr}`;
+    }
+
+    // Update clock every second
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // ========== LOAD DASHBOARD DATA ==========
+    function loadDashboardData() {
+      fetch("/admin/dashboard-data")
+        .then(res => res.json())
+        .then(data => {
+          animateNumber("totalProducts", data.total_products);
+          animateNumber("totalStock", data.total_stock);
+          animateNumber("lowStock", data.low_stock);
+          animateNumber("expired", data.expired);
+
+          // Update Messages Badge
+          const messagesBadge = document.getElementById('messagesBadge');
+          if (data.unread_messages > 0) {
+            messagesBadge.innerText = data.unread_messages;
+            messagesBadge.style.display = 'flex';
+          } else {
+            messagesBadge.style.display = 'none';
+          }
+        })
+        .catch(error => {
+          showToast('Failed to load dashboard data', 'error');
+        });
+    }
+
+    // ========== LOAD PENDING APPROVALS & UPDATE NOTIFICATION COUNT ==========
+    function loadPendingApprovals() {
+      fetch("/admin/pending-approvals")
+        .then(res => res.json())
+        .then(data => {
+          const pendingCount = data.filter(r => !r.status || r.status === 'pending').length;
+          document.getElementById('notificationCount').innerText = pendingCount;
+
+          // Update Approvals Badge
+          const approvalsBadge = document.getElementById('approvalsBadge');
+          if (pendingCount > 0) {
+            approvalsBadge.innerText = pendingCount;
+            approvalsBadge.style.display = 'flex';
+          } else {
+            approvalsBadge.style.display = 'none';
+          }
+
+          let rows = "";
+          data.forEach(r => {
+            let statusClass = "status-pending";
+            if (r.status === "approved") statusClass = "status-approved";
+            if (r.status === "rejected") statusClass = "status-rejected";
+            rows += `
+          <tr>
+              <td>${r.item}</td>
+              <td>${r.type}</td>
+              <td class="${statusClass}">${r.status || 'pending'}</td>
+              <td>
+                  <button class="view" onclick="goToPage('/admin/approvals')">View</button>
+              </td>
+          </tr>`;
+          });
+          document.getElementById("requestTable").innerHTML = rows;
+        })
+        .catch(error => {
+          showToast('Failed to load pending approvals', 'error');
+        });
+    }
+
+    // ========== APPROVE REQUEST ==========
+    /*function approve(id) {
+      showConfirmModal(
+        'Approve Request',
+        'Are you sure you want to approve this request?',
+        () => {
+          fetch(`/admin/approve/${id}`, { method: "POST" })
+            .then(res => {
+              if (res.ok) {
+                showToast('Request Approved Successfully', 'success');
+                setTimeout(() => location.reload(), 1500);
+              } else {
+                showToast('Failed to approve request', 'error');
+              }
+            })
+            .catch(error => {
+              showToast('Network error. Please try again.', 'error');
+            });
+        }
+      );
+    }
+
+    // ========== REJECT REQUEST ==========
+    function reject(id) {
+      showConfirmModal(
+        'Reject Request',
+        'Are you sure you want to reject this request?',
+        () => {
+          fetch(`/admin/reject/${id}`, {
+            method: "POST"
+          })
+            .then(res => res.json())
+            .then(data => {
+              showToast('Request Rejected Successfully', 'success');
+              setTimeout(() => location.reload(), 1500);
+            })
+            .catch(error => {
+              showToast('Failed to reject request', 'error');
+            });
+        }
+      );
+    }*/
+    // ========== EXPIRED DETAILS MODAL ==========
+    function showExpiredDetails() {
+      fetch("/admin/expired-products")
+        .then(res => res.json())
+        .then(data => {
+          const tbody = document.getElementById("expiredTableBody");
+          if (data.length === 0) {
+            tbody.innerHTML = "<tr><td colspan='4' style='text-align:center;'>No expired products found</td></tr>";
+          } else {
+            let rows = "";
+            data.forEach(p => {
+              rows += `
+                            <tr>
+                                <td>${p.name}</td>
+                                <td>${p.category}</td>
+                                <td>${p.quantity}</td>
+                                <td style="color:red; font-weight:bold;">${p.expiry_date}</td>
+                            </tr>
+                        `;
+            });
+            tbody.innerHTML = rows;
+          }
+          document.getElementById("expiredModalOverlay").classList.add("show");
+        })
+        .catch(error => {
+          showToast('Failed to load expired products', 'error');
+        });
+    }
+
+    function closeExpiredModal() {
+      document.getElementById("expiredModalOverlay").classList.remove("show");
+    }
+
+    // Close expired modal on overlay click
+    document.getElementById('expiredModalOverlay').addEventListener('click', (e) => {
+      if (e.target.id === 'expiredModalOverlay') closeExpiredModal();
+    });
+
+    // ========== NAVIGATION ==========
+    function goToPage(page) {
+      window.location.href = page;
+    }
+
+    // ========== PAGE INITIALIZATION ==========
+    window.addEventListener("pageshow", function (event) {
+      if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+        window.location.reload();
+      }
+    });
+
+    // Load data on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      loadDashboardData();
+      loadPendingApprovals();
+    });
+  </script>
+</body>
+
+</html>

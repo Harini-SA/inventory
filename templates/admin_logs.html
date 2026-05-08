@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>System Audit Logs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            transition: .3s ease;
+        }
+
+        body {
+            background: #eef3fb;
+            color: #1f2937;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            background:
+                radial-gradient(circle at top right, #60a5fa33, transparent 40%),
+                linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: white;
+            padding: 20px;
+            height: 100%;
+            position: fixed;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, .4);
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            padding: 20px 0;
+            background: #0f172a;
+            margin: -20px -20px 30px -20px;
+            color: white;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar ul li {
+            padding: 13px 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            color: white;
+        }
+
+        .sidebar ul li i {
+            font-size: 16px;
+        }
+
+        .sidebar ul li:hover {
+            background: #1e40af;
+            transform: translateX(6px);
+        }
+
+        .sidebar ul li.active {
+            background: #1e40af;
+        }
+
+        .sidebar ul li.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: #38bdf8;
+            border-radius: 0 8px 8px 0;
+            box-shadow: 0 0 10px #38bdf8;
+        }
+
+        .logout {
+            background: #dc2626 !important;
+            margin-top: 40px;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 240px;
+            padding: 30px;
+            min-height: 100vh;
+            animation: fade .6s ease;
+        }
+
+        @keyframes fade {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+
+        .search-box {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 15px 12px 40px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #64748b;
+            padding: 15px;
+            text-align: left;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        tr:hover {
+            background: #f1f5ff;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-action {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .date-col {
+            white-space: nowrap;
+            color: #64748b;
+            font-family: monospace;
+        }
+
+        .details-col {
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .details-col:hover {
+            white-space: normal;
+            word-break: break-word;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .toast {
+            background: white;
+            padding: 16px 20px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            min-width: 280px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #3b82f6;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="container">
+        <aside class="sidebar">
+            <h2>Admin Panel</h2>
+            <ul>
+                <li onclick="location.href='/admin/dashboard'">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </li>
+                <li onclick="location.href='/admin/create-po-page'">
+                    <i class="fa-solid fa-file-circle-plus"></i> Create PO
+                </li>
+                <li onclick="location.href='/admin/inventory'">
+                    <i class="fa-solid fa-boxes-stacked"></i> Inventory
+                </li>
+                <li onclick="location.href='/admin/approvals'">
+                    <i class="fa-solid fa-check"></i> Approvals
+                </li>
+                <li onclick="location.href='/admin/staff'">
+                    <i class="fa-solid fa-users"></i> Staff
+                </li>
+                <li onclick="location.href='/admin/reports'">
+                    <i class="fa-solid fa-chart-pie"></i> Reports
+                </li>
+                <li onclick="location.href='/admin/messages'">
+                    <i class="fa-solid fa-message"></i> Messages
+                </li>
+                <li class="active" onclick="location.href='/admin/logs'">
+                    <i class="fa-solid fa-clipboard-list"></i> Audit Logs
+                </li>
+                <li class="logout" onclick="location.href='/logout'">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="header">
+                <h2><i class="fa-solid fa-clipboard-list"></i> System Audit Logs</h2>
+            </div>
+
+            <div class="section">
+                <div class="controls">
+                    <div class="search-box">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="text" id="logSearch" placeholder="Search logs by action, user, or details..." onkeyup="filterLogs()">
+                    </div>
+                    <button onclick="loadLogs()" class="btn-refresh" style="padding: 10px 20px; border-radius: 10px; border: 1px solid #cbd5e1; background: white; cursor: pointer;">
+                        <i class="fa-solid fa-rotate"></i> Refresh
+                    </button>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>User</th>
+                                <th>Action</th>
+                                <th>Details</th>
+                                <th>IP Address</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logTableBody">
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 40px; color: #94a3b8;">
+                                    <i class="fa-solid fa-spinner fa-spin" style="font-size: 24px; margin-bottom: 10px;"></i>
+                                    <p>Loading system logs...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let allLogs = [];
+
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerText = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        async function loadLogs() {
+            try {
+                const res = await fetch('/admin/logs-data');
+                allLogs = await res.json();
+                renderLogs(allLogs);
+            } catch (err) {
+                console.error(err);
+                showToast("Failed to load logs");
+            }
+        }
+
+        function renderLogs(logs) {
+            const tbody = document.getElementById('logTableBody');
+            if (logs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 40px; color: #94a3b8;">No logs found.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = logs.map(log => `
+                <tr>
+                    <td class="date-col">${log.date}</td>
+                    <td><i class="fa-solid fa-user" style="font-size: 12px; color: #64748b; margin-right: 5px;"></i> ${log.user}</td>
+                    <td><span class="badge badge-action">${log.action}</span></td>
+                    <td class="details-col" title="${log.details}">${log.details}</td>
+                    <td style="color: #94a3b8; font-size: 12px;">${log.ip}</td>
+                </tr>
+            `).join('');
+        }
+
+        function filterLogs() {
+            const query = document.getElementById('logSearch').value.toLowerCase();
+            const filtered = allLogs.filter(log => 
+                log.action.toLowerCase().includes(query) || 
+                log.user.toLowerCase().includes(query) || 
+                log.details.toLowerCase().includes(query)
+            );
+            renderLogs(filtered);
+        }
+
+        // Initial load
+        document.addEventListener('DOMContentLoaded', loadLogs);
+    </script>
+</body>
+
+</html>
