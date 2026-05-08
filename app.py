@@ -1723,7 +1723,7 @@ def admin_my_messages():
                 "id": m.id,
                 "sender": m.sender.username,
                 "content": m.content,
-                "date": m.created_at.isoformat(),
+                "date": m.created_at.strftime("%Y-%m-%d %H:%M:%S") if m.created_at else "",
                 "is_read": m.is_read,
             }
             for m in messages
@@ -1808,7 +1808,7 @@ def staff_my_messages():
                 "id": m.id,
                 "sender": "Admin",
                 "content": m.content,
-                "date": m.created_at.isoformat(),
+                "date": m.created_at.strftime("%Y-%m-%d %H:%M:%S") if m.created_at else "",
                 "is_read": m.is_read,
             }
             for m in messages
@@ -1848,9 +1848,9 @@ def admin_sent_messages():
                 "id": m.id,
                 "recipient": m.recipient.username if m.recipient else "Unknown",
                 "content": m.content,
-                "date": m.created_at.isoformat(),
+                "date": m.created_at.strftime("%Y-%m-%d %H:%M:%S") if m.created_at else "",
                 "is_read": m.is_read,
-                "read_at": m.created_at.isoformat() if m.is_read else None,
+                "read_at": m.created_at.strftime("%Y-%m-%d %H:%M:%S") if m.is_read else None,
             }
             for m in messages
         ]
@@ -1872,9 +1872,9 @@ def staff_sent_messages():
                 "id": m.id,
                 "recipient": "Admin",
                 "content": m.content,
-                "date": m.created_at.isoformat(),
+                "date": m.created_at.strftime("%Y-%m-%d %H:%M:%S") if m.created_at else "",
                 "is_read": m.is_read,
-                "read_at": m.created_at.isoformat() if m.is_read else None,
+                "read_at": m.created_at.strftime("%Y-%m-%d %H:%M:%S") if m.is_read else None,
             }
             for m in messages
         ]
