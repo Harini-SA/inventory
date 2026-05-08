@@ -5,6 +5,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from flask_sqlalchemy import SQLAlchemy
 from functools import wraps
 from datetime import date, timedelta, datetime
+import pytz
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "fallback_dev_key")
@@ -134,14 +135,14 @@ class Message(db.Model):
 
 
 # --- Audit Log Model ---
-class AuditLog(db.Model):
     __tablename__ = "audit_logs"
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"))
     action = db.Column(db.String(100), nullable=False)
     details = db.Column(db.Text)
     ip_address = db.Column(db.String(45))
-    created_at = db.Column(db.DateTime, default=datetime.now)
+    # Use Asia/Kolkata timezone for created_at
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(pytz.timezone('Asia/Kolkata')))
 
     user = db.relationship("User", backref=db.backref("audit_logs", lazy=True))
 
@@ -150,7 +151,8 @@ def log_activity(action, details):
     """Utility function to log user actions for auditing."""
     user_id = session.get("user_id")
     ip_address = request.remote_addr
-    log = AuditLog(user_id=user_id, action=action, details=details, ip_address=ip_address)
+    log = AuditLog(user_id=user_id, action=action, details=details, ip_address=ip_address,
+                  created_at=datetime.now(pytz.timezone('Asia/Kolkata')))
     db.session.add(log)
     db.session.commit()
 
@@ -602,6 +604,7 @@ def staff_update_stock():
         * (
             product.selling_price if report_type == "issued" else product.purchase_price
         ),
+        created_at=datetime.now(pytz.timezone('Asia/Kolkata')),
     )
 
     db.session.add(report)
@@ -662,6 +665,7 @@ def sync_offline_stock():
         * (
             product.selling_price if report_type == "issued" else product.purchase_price
         ),
+        created_at=datetime.now(pytz.timezone('Asia/Kolkata')),
     )
     db.session.add(report)
     db.session.commit()
@@ -779,6 +783,7 @@ def staff_receive_goods():
                     batch_id=batch.id,
                     reason=f"PO #{po_id if po_id else 'Direct'}: {supplier}. Expiry: {expiry_date}. {remarks} {damage_issue}".strip(),
                     cost=po_item_cost,
+                    created_at=datetime.now(pytz.timezone('Asia/Kolkata')),
                 )
                 db.session.add(report)
 
@@ -998,6 +1003,7 @@ def sync_offline_issue():
                     else f"{remarks} (Offline Synced)"
                 ),
                 cost=cost,
+                created_at=datetime.now(pytz.timezone('Asia/Kolkata')),
             )
             db.session.add(report)
 
@@ -1083,6 +1089,7 @@ def issue_goods():
                 staff_id=session["user_id"],
                 reason=f"Issued to: {issued_to}. {remarks}" if issued_to else remarks,
                 cost=cost,
+                created_at=datetime.now(pytz.timezone('Asia/Kolkata')),
             )
             db.session.add(report)
 
@@ -1143,7 +1150,7 @@ def report_damage():
         status="pending",
         reason=remarks,
         staff_id=session["user_id"],
-        created_at=report_date,
+        created_at=datetime.now(pytz.timezone('Asia/Kolkata')),
     )
     db.session.add(report)
     db.session.commit()
@@ -1204,6 +1211,7 @@ def place_order():
             staff_id=session["user_id"],
             reason=f"Staff Requisition. Purpose: {purpose}",
             cost=data["quantity"] * product.selling_price,
+            created_at=datetime.now(pytz.timezone('Asia/Kolkata')),
         )
     )
     db.session.commit()
@@ -1677,7 +1685,8 @@ def send_message():
         msg = Message(
             sender_id=s_id, 
             recipient_id=r_id, 
-            content=content
+            content=content,
+            created_at=datetime.now(pytz.timezone('Asia/Kolkata'))
         )
         db.session.add(msg)
         db.session.commit()
@@ -1764,7 +1773,8 @@ def send_message_to_admin():
         msg = Message(
             sender_id=int(session["user_id"]), 
             recipient_id=admin.id, 
-            content=content
+            content=content,
+            created_at=datetime.now(pytz.timezone('Asia/Kolkata'))
         )
         db.session.add(msg)
         db.session.commit()
