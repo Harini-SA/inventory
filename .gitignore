@@ -1,0 +1,17 @@
+venv
+*.swp
+.agent
+__pycache__/
+
+# Flask instance folder (contains SQLite database)
+instance/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment variables
+.env
+.env.*
+
