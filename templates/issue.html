@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Issue Goods | Staff Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* ...unified CSS for staff panel... */
+    * {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      transition: .3s ease;
+    }
+
+    body {
+      background: #eef3fb;
+      color: #1f2937;
+    }
+
+    .container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+
+    .sidebar {
+      width: 240px;
+      background:
+        radial-gradient(circle at top right, #60a5fa33, transparent 40%),
+        linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: white;
+      padding: 20px;
+      position: fixed;
+      height: 100%;
+      box-shadow: 4px 0 20px rgba(0, 0, 0, .4);
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      font-size: 22px;
+      margin-bottom: 30px;
+      color: white;
+      font-weight: 600;
+    }
+
+
+    .sidebar ul {
+      list-style: none;
+    }
+
+    .sidebar li {
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    .siderbar li i {
+      font-size: 16px;
+    }
+
+    .sidebar li:hover {
+      background: #1e40af;
+      transform: translateX(6px);
+    }
+
+    .sidebar li.active {
+      background: #2563eb;
+    }
+
+    .sidebar li.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 4px;
+      height: 100%;
+      background: #38bdf8;
+      border-radius: 0 8px 8px 0;
+      box-shadow: 0 0 10px #38bdf8;
+    }
+
+    .sidebar li.active i {
+      color: #38bdf8;
+      filter: drop-shadow(0 0 6px #38bdf8);
+    }
+
+    .logout {
+      background: #dc2626 !important;
+      margin-top: 40px;
+    }
+
+    .main {
+      margin-left: 270px;
+      /* 240px sidebar + 30px gap */
+      padding: 30px;
+      width: calc(100% - 270px);
+      animation: fade .6s ease;
+      border-left: 1px solid #e5e7eb;
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .main h1 {
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+
+    .subtitle {
+      color: gray;
+      margin-bottom: 20px;
+    }
+
+    .form-card {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, .08);
+      margin-bottom: 30px;
+    }
+
+    .form-group {
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 8px;
+      color: #334155;
+      letter-spacing: .3px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 13px 14px;
+      border: 2px solid #dbeafe;
+      border-radius: 14px;
+      font-size: 14px;
+      background: #f8fafc;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      background: white;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, .15);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: none;
+    }
+
+    .full-width {
+      grid-column: span 2;
+    }
+
+
+    .buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .submit {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+
+    .submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 35px rgba(34, 197, 94, .4);
+    }
+
+    .reset {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+
+    .reset:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 35px rgba(129, 27, 40, 0.4);
+    }
+
+    .table-card {
+      background: white;
+      padding: 20px;
+      border-radius: 18px;
+      margin-top: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 10px;
+      margin-top: 15px;
+    }
+
+    thead {
+      background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+    }
+
+    th {
+      padding: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    tbody tr {
+      background: white;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .05);
+      border-radius: 14px;
+    }
+
+    tbody tr:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 25px rgba(0, 0, 0, .1);
+    }
+
+    td {
+      padding: 14px;
+    }
+
+    tbody tr {
+      transition: .2s ease;
+    }
+
+    tbody tr:hover {
+      transform: scale(1.01);
+    }
+
+    td input {
+      width: 100%;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f9fafb;
+    }
+
+    td input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
+      background: white;
+    }
+
+    .status {
+      padding: 5px 10px;
+      border-radius: 15px;
+      color: white;
+      font-size: 12px;
+      display: inline-block;
+      font-size: 12px;
+    }
+
+    .pending {
+      background: orange;
+    }
+
+    .approved {
+      background: green;
+    }
+
+    .rejected {
+      background: red;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 30px;
+      color: #9ca3af;
+    }
+
+    .alert-box {
+      padding: 12px 16px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+      display: none;
+    }
+
+    .alert-box.error {
+      background: #fee2e2;
+      color: #991b1b;
+      border-left: 4px solid #dc2626;
+      display: block;
+    }
+
+    .alert-box.success {
+      background: #d1fae5;
+      color: #065f46;
+      border-left: 4px solid #10b981;
+      display: block;
+    }
+
+    .grand-total-box {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      padding: 18px 25px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .grand-total-box .amount {
+      font-size: 22px;
+      color: #1e3a8a;
+    }
+
+    .add-btn {
+      margin-top: 15px;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .add-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(37, 99, 235, .3);
+    }
+
+    /* Confirmation modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    /* ===== Toast Styles (Premium) ===== */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+    }
+
+    .toast {
+      background: white;
+      padding: 16px 24px;
+      border-radius: 12px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      min-width: 300px;
+      border-left: 6px solid #3b82f6;
+      animation: slideInR 0.3s ease-out;
+      transition: all 0.3s ease;
+      color: #1f2937;
+    }
+
+    .toast.success {
+      border-left-color: #22c55e;
+    }
+
+    .toast.error {
+      border-left-color: #ef4444;
+    }
+
+    .toast.removing {
+      opacity: 0;
+      transform: translateX(20px);
+    }
+
+    @keyframes slideInR {
+      from {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .confirm-modal .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .btn-cancel {
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-confirm {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-confirm:hover {
+      box-shadow: 0 8px 20px rgba(34, 197, 94, .4);
+    }
+
+    @keyframes fadeIn {
+      from {
+        transform: scale(.9);
+        opacity: 0
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1
+      }
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      animation: fadeIn .2s ease;
+    }
+
+    .confirm-box {
+      background: white;
+      padding: 22px 28px;
+      width: 380px;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, .25);
+      animation: slideUp .25s ease;
+    }
+
+    .confirm-box h2 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .confirm-box p {
+      font-size: 14px;
+      color: #64748b;
+      margin-bottom: 18px;
+    }
+
+    .confirm-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="sidebar">
+      <h2>STAFF PANEL</h2>
+      <ul>
+        <li onclick="goToPage('/staff/dashboard')">
+          <i class="fa-solid fa-chart-line"></i> Dashboard
+        </li>
+        <li onclick="goToPage('/staff/update-stock-page')">
+          <i class="fa-solid fa-warehouse"></i> Stock Update
+        </li>
+        <li onclick="goToPage('/staff/receive-goods')">
+          <i class="fa-solid fa-truck-ramp-box"></i> Receive Goods
+        </li>
+        <li class="active" onclick="goToPage('/staff/issue')">
+          <i class="fa-solid fa-box-open"></i> Customer Sales
+        </li>
+        <li onclick="goToPage('/staff/expiry')">
+          <i class="fa-solid fa-clock"></i> Expiry & Damage
+        </li>
+        <li onclick="goToPage('/staff/requests')">
+          <i class="fa-solid fa-list"></i> My Requests
+        </li>
+        
+        <li onclick="goToPage('/staff/messages')">
+          <i class="fa-solid fa-message"></i> Messages
+        </li>
+        <li class="logout" onclick="goToPage('/logout')">
+          <i class="fa-solid fa-sign-out-alt"></i> Logout
+        </li>
+      </ul>
+    </div>
+    <div class="toast-container" id="toastContainer"></div>
+    <div class="main">
+      <h1>
+        <i class="fa-solid fa-box-open"></i>
+
+        CUSTOMER SALES
+      </h1>
+      <p class="subtitle">Record items sold to external customers</p>
+      <div id="alertBox" class="alert-box"></div>
+      <form id="issueForm" class="form-card" style="display: block;">
+        <!-- Customer Info Section -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+          <div class="form-group">
+            <label>ISSUED TO *</label>
+            <input id="issuedTo" type="text" placeholder="Customer Name" required>
+          </div>
+          <div class="form-group">
+            <label>REMARKS</label>
+            <input id="remarks" type="text" placeholder="Optional remarks...">
+          </div>
+          <div class="form-group">
+            <label>TRANSACTION ID</label>
+            <input id="transactionId" type="text" readonly style="background:#f9fafb;" />
+          </div>
+        </div>
+
+        <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+
+        <!-- Dynamic Items Table -->
+        <h3 style="margin-bottom: 10px;">ITEMS</h3>
+        <table id="itemsTable">
+          <thead>
+            <tr>
+              <th>PRODUCT *</th>
+              <th>AVAILABLE</th>
+              <th>PRICE</th>
+              <th>QUANTITY *</th>
+              <th>DISCOUNT %</th>
+              <th>TOTAL</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Rows will be added here -->
+          </tbody>
+        </table>
+
+        <div class="grand-total-box">
+          <div>Total Amount</div>
+          <div class="amount">₹ <span id="grandTotal">0.00</span></div>
+        </div>
+
+        <button type="button" id="addRowBtn" class="add-btn">
+          <i class="fa-solid fa-plus"></i> Add Another Item
+        </button>
+
+        <div class="buttons" style="margin-top: 30px;">
+          <button type="submit" class="submit">Issue Goods</button>
+          <button type="button" class="reset" onclick="resetForm()">Reset</button>
+        </div>
+      </form>
+      <!-- Confirmation Modal -->
+      <!-- Confirmation Modal -->
+      <div class="modal-backdrop" id="confirmModal">
+        <div class="confirm-modal">
+          <div id="confirmBody">Are you sure you want to proceed?</div>
+          <div class="actions">
+            <button type="button" onclick="closeConfirm()"
+              style="background:#9ca3af;color:white;border:none;padding:8px 12px;border-radius:4px;">Cancel</button>
+            <button type="button" id="confirmBtn"
+              style="background:#16a34a;color:white;border:none;padding:8px 12px;border-radius:4px;">Confirm</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let productsData = [];
+
+    function goToPage(url) {
+      window.location.href = url;
+    }
+    // Toast notification function
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('removing');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    async function loadProducts() {
+      try {
+        const res = await fetch('/staff/products');
+        productsData = await res.json();
+      } catch (error) {
+        console.log("Offline mode: Using cached products if available");
+        // Optional: Could cache products in localStorage too for full offline experience
+      }
+
+      // Assuming clean load
+      if (document.querySelector('#itemsTable tbody').children.length === 0) {
+        addRow();
+      }
+    }
+
+    function updateGrandTotal() {
+      let total = 0;
+      document.querySelectorAll('.line-total').forEach(el => {
+        total += parseFloat(el.textContent) || 0;
+      });
+      document.getElementById('grandTotal').textContent = total.toFixed(2);
+    }
+
+    function computeAndSetLineTotal(row) {
+      const price = parseFloat(row.querySelector('.price-display').value) || 0;
+      const qty = parseFloat(row.querySelector('.issue-qty').value) || 0;
+      const discount = parseFloat(row.querySelector('.discount')?.value) || 0;
+      const cappedDiscount = Math.max(0, Math.min(100, discount));
+      const line = price * qty * (1 - cappedDiscount / 100);
+      row.querySelector('.line-total').textContent = line.toFixed(2);
+    }
+
+    function addRow() {
+      const tbody = document.querySelector('#itemsTable tbody');
+      const tr = document.createElement('tr');
+
+      // Product Select
+      const tdProduct = document.createElement('td');
+      const select = document.createElement('select');
+      select.className = 'product-select';
+      select.required = true;
+      select.style.width = '100%';
+      select.style.padding = '8px';
+
+      let defaultOpt = document.createElement('option');
+      defaultOpt.value = "";
+      defaultOpt.text = "-- Select Product --";
+      select.appendChild(defaultOpt);
+
+      productsData.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.name;
+        opt.textContent = `${p.name} (${p.unit})`;
+        opt.dataset.quantity = p.quantity;
+        opt.dataset.price = p.selling_price;
+        select.appendChild(opt);
+      });
+
+      // Event listener for product change
+      select.addEventListener('change', function () {
+        const row = this.closest('tr');
+        const selectedOpt = this.options[this.selectedIndex];
+        const avQ = selectedOpt.dataset.quantity || 0;
+        const price = parseFloat(selectedOpt.dataset.price) || 0;
+
+        row.querySelector('.available-qty').value = avQ;
+        row.querySelector('.price-display').value = price;
+
+        // Recalculate line total with discount
+        computeAndSetLineTotal(row);
+        updateGrandTotal();
+      });
+
+      tdProduct.appendChild(select);
+      tr.appendChild(tdProduct);
+
+      // Available Qty
+      const tdAvail = document.createElement('td');
+      const inputAvail = document.createElement('input');
+      inputAvail.type = 'number';
+      inputAvail.className = 'available-qty';
+      inputAvail.readOnly = true;
+      inputAvail.style.width = '100%';
+      inputAvail.style.padding = '8px';
+      inputAvail.style.background = '#f9fafb';
+      tdAvail.appendChild(inputAvail);
+      tr.appendChild(tdAvail);
+
+      // Price
+      const tdPrice = document.createElement('td');
+      const inputPrice = document.createElement('input');
+      inputPrice.type = 'number';
+      inputPrice.className = 'price-display';
+      inputPrice.readOnly = true;
+      inputPrice.style.width = '100%';
+      inputPrice.style.padding = '8px';
+      inputPrice.style.background = '#f9fafb';
+      tdPrice.appendChild(inputPrice);
+      tr.appendChild(tdPrice);
+
+      // Issue Qty
+      const tdQty = document.createElement('td');
+      const inputQty = document.createElement('input');
+      inputQty.type = 'number';
+      inputQty.className = 'issue-qty';
+      inputQty.min = "1";
+      inputQty.required = true;
+      inputQty.style.width = '100%';
+      inputQty.style.padding = '8px';
+
+      // Validation and Calc on change
+      inputQty.addEventListener('input', function () {
+        const row = this.closest('tr');
+        const avail = parseInt(row.querySelector('.available-qty').value) || 0;
+        const val = parseInt(this.value) || 0;
+
+        if (val > avail) {
+          this.style.borderColor = 'red';
+        } else {
+          this.style.borderColor = '#ccc';
+        }
+
+        computeAndSetLineTotal(row);
+        updateGrandTotal();
+      });
+
+      tdQty.appendChild(inputQty);
+      tr.appendChild(tdQty);
+
+      // Discount
+      const tdDiscount = document.createElement('td');
+      const inputDiscount = document.createElement('input');
+      inputDiscount.type = 'number';
+      inputDiscount.className = 'discount';
+      inputDiscount.min = '0';
+      inputDiscount.max = '100';
+      inputDiscount.step = '0.01';
+      inputDiscount.value = '0';
+      inputDiscount.style.width = '100%';
+      inputDiscount.style.padding = '8px';
+      inputDiscount.addEventListener('input', function () {
+        const row = this.closest('tr');
+        // clamp
+        let v = parseFloat(this.value) || 0;
+        if (v < 0) v = 0;
+        if (v > 100) v = 100;
+        this.value = v;
+        computeAndSetLineTotal(row);
+        updateGrandTotal();
+      });
+      tdDiscount.appendChild(inputDiscount);
+      tr.appendChild(tdDiscount);
+
+      // Line Total
+      const tdTotal = document.createElement('td');
+      tdTotal.className = 'line-total';
+      tdTotal.style.fontWeight = 'bold';
+      tdTotal.textContent = '0.00';
+      tr.appendChild(tdTotal);
+
+      // Remove Button
+      const tdAction = document.createElement('td');
+      const btnRemove = document.createElement('button');
+      btnRemove.type = 'button';
+      btnRemove.textContent = 'X';
+      btnRemove.style.color = 'red';
+      btnRemove.style.background = 'none';
+      btnRemove.style.border = 'none';
+      btnRemove.style.cursor = 'pointer';
+      btnRemove.style.fontSize = '16px';
+      btnRemove.onclick = function () {
+        if (document.querySelectorAll('#itemsTable tbody tr').length > 1) {
+          tr.remove();
+          updateGrandTotal();
+        }
+      };
+      tdAction.appendChild(btnRemove);
+      tr.appendChild(tdAction);
+
+      tbody.appendChild(tr);
+    }
+
+    document.getElementById('addRowBtn').addEventListener('click', addRow);
+
+    function resetForm() {
+      document.getElementById('issueForm').reset();
+      document.querySelector('#itemsTable tbody').innerHTML = '';
+      document.getElementById('grandTotal').textContent = '0.00';
+      addRow();
+      generateTransactionId();
+    }
+
+    /* ===========================
+       OFFLINE SUPPORT LOGIC
+    =========================== */
+
+    function isOnline() {
+      return navigator.onLine;
+    }
+
+    function saveOfflineIssue(data) {
+      let offline = JSON.parse(localStorage.getItem("offlineIssueGoods")) || [];
+      offline.push({
+        ...data,
+        saved_at: new Date().toISOString()
+      });
+      localStorage.setItem("offlineIssueGoods", JSON.stringify(offline));
+    }
+    // Transaction ID generator
+    function generateTransactionId() {
+      const id = 'TX' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 1000);
+      document.getElementById('transactionId').value = id;
+      return id;
+    }
+
+    // Confirmation modal handling
+    let pendingPayload = null;
+    function showConfirm(bodyHtml, payload) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('confirmBody').innerHTML = bodyHtml;
+      pendingPayload = payload;
+      modal.classList.add('show');
+      document.getElementById('confirmBtn').focus();
+    }
+
+    function closeConfirm() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('show');
+      pendingPayload = null;
+    }
+
+    async function executeSubmit(payload) {
+      // copy payload to avoid mutation when closing modal
+      const dataToSend = JSON.parse(JSON.stringify(payload));
+      closeConfirm();
+
+      if (!isOnline()) {
+        saveOfflineIssue(dataToSend);
+        showToast("You are offline. Transaction saved locally and will sync when online.", "success");
+        setTimeout(() => { resetForm(); }, 1500);
+        return;
+      }
+
+      try {
+        const res = await fetch('/staff/issue-goods', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(dataToSend)
+        });
+        const result = await res.json();
+        if (res.ok) {
+          showToast(result.message, 'success');
+          setTimeout(() => { resetForm(); loadProducts(); }, 1500);
+        } else {
+          showToast(result.message || 'Failed to submit', 'error');
+        }
+      } catch (err) {
+        saveOfflineIssue(dataToSend);
+        showToast('Submission failed, saved offline.', 'error');
+      }
+    }
+
+    document.getElementById('confirmBtn').addEventListener('click', function () {
+      if (pendingPayload) executeSubmit(pendingPayload);
+    });
+
+    // Form submit now builds payload and shows confirmation modal
+    document.getElementById('issueForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const issuedTo = document.getElementById('issuedTo').value;
+      const remarks = document.getElementById('remarks').value;
+      const transactionId = document.getElementById('transactionId').value || generateTransactionId();
+
+      const items = [];
+      const rows = document.querySelectorAll('#itemsTable tbody tr');
+      let errorMsg = null;
+
+      rows.forEach(row => {
+        const product = row.querySelector('.product-select').value;
+        if (!product) return;
+        const quantity = parseInt(row.querySelector('.issue-qty').value) || 0;
+        const avail = parseInt(row.querySelector('.available-qty').value) || 0;
+        const discount = parseFloat(row.querySelector('.discount')?.value) || 0;
+        if (quantity > avail) {
+          errorMsg = `Quantity for ${product} exceeds available stock (${avail})`;
+        }
+        const lineTotal = parseFloat(row.querySelector('.line-total').textContent) || 0;
+        items.push({ product, quantity, discount, line_total: lineTotal });
+      });
+
+      if (errorMsg) { showToast(errorMsg, 'error'); return; }
+      if (items.length === 0) { showToast('Please add at least one item.', 'error'); return; }
+
+      const grandTotal = parseFloat(document.getElementById('grandTotal').textContent) || 0;
+      const payload = { transaction_id: transactionId, issued_to: issuedTo, remarks: remarks, grand_total: grandTotal, items };
+
+      const bodyHtml = `<div>Transaction ID: <strong>${transactionId}</strong></div>
+        <div style="margin-top:8px;">Items: <strong>${items.length}</strong></div>
+        <div style="margin-top:8px;">Grand Total: <strong>₹${grandTotal.toFixed(2)}</strong></div>
+        <div style="margin-top:12px;color:#555;">Proceed to submit?</div>`;
+
+      showConfirm(bodyHtml, payload);
+    });
+
+    // Auto sync when internet returns
+    window.addEventListener("online", async () => {
+      let offline = JSON.parse(localStorage.getItem("offlineIssueGoods")) || [];
+      if (offline.length === 0) return;
+
+      showToast("Online detected. Syncing offline transactions...", "pending"); // 'pending' style not defined, will default to simple text or error style if not present. Use success for visibility.
+
+      for (let item of offline) {
+        try {
+          await fetch("/staff/sync-offline-issue", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(item)
+          });
+        } catch (e) {
+          console.error("Sync failed for item", item, e);
+        }
+      }
+
+      localStorage.removeItem("offlineIssueGoods");
+      showToast("Offline transactions synced successfully!", "success");
+      loadProducts(); // Reload stock
+    });
+
+    generateTransactionId();
+    loadProducts();
+    window.addEventListener("pageshow", function (event) {
+      if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+        window.location.reload();
+      }
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>My Requests | Staff Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+            transition: .3s ease;
+        }
+
+        body {
+            background: #eef3fb;
+            color: #1f2937;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            background:
+                radial-gradient(circle at top right, #60a5fa33, transparent 40%),
+                linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: white;
+            padding: 20px;
+            position: fixed;
+            height: 100%;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, .4);
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            font-size: 22px;
+            margin-bottom: 30px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar li {
+            padding: 13px 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+        }
+
+        .siderbar li i {
+            font-size: 16px;
+        }
+
+        .sidebar li:hover {
+            background: #1e40af;
+            transform: translateX(6px);
+        }
+
+        .sidebar li.active {
+            background: #2563eb;
+        }
+
+        .sidebar li.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: #38bdf8;
+            border-radius: 0 8px 8px 0;
+            box-shadow: 0 0 10px #38bdf8;
+        }
+
+        .sidebar li.active i {
+            color: #38bdf8;
+            filter: drop-shadow(0 0 6px #38bdf8);
+        }
+
+        .logout {
+            background: #dc2626 !important;
+            margin-top: 40px;
+        }
+
+
+        .main {
+            margin-left: 240px;
+            padding: 30px;
+            width: 100%;
+            animation: fade .6s ease;
+        }
+
+        @keyframes fade {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .main h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .subtitle {
+            color: gray;
+            margin-bottom: 20px;
+        }
+
+        .table-card {
+            background: white;
+            padding: 20px;
+            border-radius: 18px;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 10px;
+            margin-top: 15px;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+        }
+
+        th {
+            padding: 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            text-align: center;
+        }
+
+        tbody tr {
+            background: white;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, .05);
+            border-radius: 14px;
+        }
+
+        tbody tr:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, .1);
+        }
+
+        td {
+            padding: 14px;
+            text-align: center;
+        }
+
+        tbody tr {
+            transition: .2s ease;
+        }
+
+        tbody tr:hover {
+            transform: scale(1.01);
+        }
+
+        td input {
+            width: 100%;
+            padding: 8px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #f9fafb;
+        }
+
+        td input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
+            background: white;
+        }
+
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 15px;
+            color: white;
+            font-size: 12px;
+            display: inline-block;
+            font-size: 12px;
+        }
+
+        .pending {
+            background: orange;
+        }
+
+        .approved {
+            background: green;
+        }
+
+        .rejected {
+            background: red;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #9ca3af;
+        }
+
+        /* Search Bar */
+        .actions input {
+            border-radius: 12px;
+            padding: 10px 14px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .actions input:focus {
+            outline: none;
+            box-shadow: var(--glow);
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .clear-btn {
+            background: blue;
+            color : white;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .clear-btn:hover {
+            background: darkblue;
+        }
+
+        /* ===== Toast Styles (Premium) ===== */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .toast {
+            background: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            min-width: 300px;
+            border-left: 6px solid #3b82f6;
+            animation: slideInR 0.3s ease-out;
+            transition: all 0.3s ease;
+            color: #1f2937;
+        }
+
+        .toast.success {
+            border-left-color: #22c55e;
+        }
+
+        .toast.error {
+            border-left-color: #ef4444;
+        }
+
+        .toast.removing {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+
+        @keyframes slideInR {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Confirmation Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9998;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: #0f172a;
+            font-size: 18px;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+            color: #475569;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .modal-footer button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.25s;
+        }
+
+        .modal-footer .btn-cancel {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .modal-footer .btn-confirm {
+            background: #dc2626;
+            color: white;
+        }
+
+        .modal-footer .btn-confirm:hover {
+            background: #b91c1c;
+        }
+
+        /* Row fade animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        tr.fade-in {
+            animation: fadeIn 0.4s ease-in;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="sidebar" id="sidebar">
+            <h2>STAFF PANEL</h2>
+            <ul>
+                <li onclick="goToPage('/staff/dashboard')">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </li>
+                <li onclick="goToPage('/staff/update-stock-page')">
+                    <i class="fa-solid fa-warehouse"></i> Stock Update
+                </li>
+                <li onclick="goToPage('/staff/receive-goods')">
+                    <i class="fa-solid fa-truck-ramp-box"></i> Receive Goods
+                </li>
+                <li onclick="goToPage('/staff/issue')">
+                    <i class="fa-solid fa-box-open"></i> Customer Sales
+                </li>
+                <li onclick="goToPage('/staff/expiry')">
+                    <i class="fa-solid fa-clock"></i> Expiry & Damage
+                </li>
+                <li class="active" onclick="goToPage('/staff/requests')">
+                    <i class="fa-solid fa-list"></i> My Requests
+                </li>
+                
+                <li onclick="goToPage('/staff/messages')">
+                    <i class="fa-solid fa-message"></i> Messages
+                </li>
+                <li class="logout" onclick="goToPage('/logout')">
+                    <i class="fa-solid fa-sign-out-alt"></i> Logout
+                </li>
+            </ul>
+        </div>
+        <div class="main">
+            <h1><i class="fa-solid fa-list"></i> MY REQUESTS</h1>
+            <p class="subtitle">Track all your submitted requests and their status (direct customer sales are not shown
+                here)</p>
+
+            <!-- Search Bar -->
+            <div class="actions">
+                <input type="text" id="searchInput" placeholder="Search by product, type, status, or remarks..."
+                    onkeyup="filterRequests()">
+                <button class="clear-btn" onclick="clearSearch()">
+                    <i class="fa-solid fa-xmark"></i> Clear
+                </button>
+            </div>
+
+            <div class="table-card">
+                <h2>ALL MY REQUESTS</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>DATE</th>
+                            <th>PRODUCT</th>
+                            <th>TYPE</th>
+                            <th>QUANTITY</th>
+                            <th>REMARKS</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="requestsTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Toast Container -->
+        <div class="toast-container" id="toastContainer"></div>
+
+        <!-- Confirmation Modal -->
+        <div class="modal-overlay" id="confirmModal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2>Confirm Action</h2>
+                </div>
+                <div class="modal-body" id="confirmMessage">
+                    Are you sure you want to perform this action?
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-cancel" onclick="closeConfirmModal()">Cancel</button>
+                    <button class="btn-confirm" onclick="executeConfirmedAction()">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        let allRequests = [];
+        let pendingAction = null;
+
+        // Toast notification function
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('removing');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Modal functions
+        function showConfirmModal(message, action) {
+            document.getElementById('confirmMessage').innerText = message;
+            pendingAction = action;
+            document.getElementById('confirmModal').classList.add('show');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.remove('show');
+            pendingAction = null;
+        }
+
+        // Close modal when clicking overlay
+        document.getElementById('confirmModal').addEventListener('click', (e) => {
+            if (e.target.id === 'confirmModal') closeConfirmModal();
+        });
+
+        function executeConfirmedAction() {
+            closeConfirmModal();
+            if (pendingAction && typeof pendingAction === 'function') {
+                pendingAction();
+            }
+        }
+
+        function goToPage(url) {
+            window.location.href = url;
+        }
+
+        // Filter requests by search term
+        function filterRequests() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const tbody = document.getElementById('requestsTable');
+
+            if (!searchTerm) {
+                loadRequests();
+                return;
+            }
+
+            tbody.innerHTML = '';
+            const filtered = allRequests.filter(r => {
+                return r.product.toLowerCase().includes(searchTerm) ||
+                    r.type.toLowerCase().includes(searchTerm) ||
+                    r.status.toLowerCase().includes(searchTerm) ||
+                    (r.remarks && r.remarks.toLowerCase().includes(searchTerm)) ||
+                    r.quantity.toString().includes(searchTerm) ||
+                    r.date.includes(searchTerm);
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No requests match your search</td></tr>';
+                return;
+            }
+
+            filtered.forEach(r => {
+                const statusClass = r.status === 'pending' ? 'pending' :
+                    r.status === 'approved' ? 'approved' : 'rejected';
+                const row = document.createElement('tr');
+                row.className = 'fade-in';
+                row.innerHTML = `
+                <td>${r.date}</td>
+                <td>${r.product}</td>
+                <td>${r.type.charAt(0).toUpperCase() + r.type.slice(1)}</td>
+                <td>${r.quantity}</td>
+                <td>${r.remarks || '-'}</td>
+                <td><span class="status ${statusClass}">${r.status}</span></td>
+            `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Clear search
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            loadRequests();
+        }
+
+        // Load requests with error handling
+        async function loadRequests() {
+            try {
+                const res = await fetch("/staff/my-requests");
+                if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+
+                const data = await res.json();
+                allRequests = data;
+                const tbody = document.getElementById("requestsTable");
+
+                if (!data.length) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">📋 No requests yet</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = "";
+                data.forEach(r => {
+                    const statusClass = r.status === 'pending' ? 'pending' :
+                        r.status === 'approved' ? 'approved' : 'rejected';
+                    const row = document.createElement('tr');
+                    row.className = 'fade-in';
+                    row.innerHTML = `
+                    <td>${r.date}</td>
+                    <td>${r.product}</td>
+                    <td>${r.type.charAt(0).toUpperCase() + r.type.slice(1)}</td>
+                    <td>${r.quantity}</td>
+                    <td>${r.remarks || '-'}</td>
+                    <td><span class="status ${statusClass}">${r.status}</span></td>
+                `;
+                    tbody.appendChild(row);
+                });
+
+                showToast(`${data.length} request(s) loaded successfully`, 'success');
+            } catch (error) {
+                console.error('Error loading requests:', error);
+                const tbody = document.getElementById("requestsTable");
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state">⚠️ Failed to load requests. Please refresh the page.</td></tr>';
+                showToast('Failed to load requests. Please try again.', 'error');
+            }
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', () => {
+            loadRequests();
+        });
+
+        window.addEventListener("pageshow", function (event) {
+            if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+                window.location.reload();
+            } else {
+                loadRequests();
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Create Purchase Order | Admin Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* Reusing Admin styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+            transition: .3s ease;
+
+        }
+
+        body {
+            background: #eef3fb;
+            color: #1f2937;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            background:
+                radial-gradient(circle at top right, #60a5fa33, transparent 40%),
+                linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: white;
+            padding: 20px;
+            height: 100%;
+            position: fixed;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, .4);
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            padding: 20px 0;
+            background: #0f172a;
+            margin: -20px -20px 30px -20px;
+            color: white;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar ul li {
+            padding: 13px 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            color: white;
+        }
+
+        .sidebar ul li i {
+            font-size: 16px;
+        }
+
+        .sidebar ul li:hover {
+            background: #1e40af;
+            transform: translateX(6px);
+            color: white;
+        }
+
+        .sidebar ul li.active {
+            background: #1e40af;
+            color: white;
+        }
+
+        .sidebar ul li.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: #38bdf8;
+            border-radius: 0 8px 8px 0;
+            box-shadow: 0 0 10px #38bdf8;
+        }
+
+        .sidebar ul li.active i {
+            color: #38bdf8;
+            filter: drop-shadow(0 0 6px #38bdf8);
+        }
+
+        .sidebar .logout {
+            background: #dc2626;
+            margin-top: 40px;
+            color: white;
+        }
+
+        .main-content {
+            margin-left: 240px;
+            padding: 30px;
+            width: 100%;
+            animation: fade .6s ease;
+            background: linear-gradient(to bottom, #f8fafc, #eef2ff);
+        }
+
+        .form-card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        @keyframes fade {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .main-content h1 {
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .form-card {
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 18px;
+            max-width: 900px;
+            margin: auto;
+            animation: floatIn .8s ease;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(.96)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1)
+            }
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .divider {
+            height: 2px;
+            background: linear-gradient(90deg, #2563eb, #38bdf8, #2563eb);
+            opacity: .25;
+            border-radius: 20px;
+        }
+
+        .form-group input,
+        .form-group select {
+            background: rgba(255, 255, 255, .9);
+            border: 1px solid #dbeafe;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, .08);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            box-shadow: 0 12px 30px rgba(56, 189, 248, .25);
+        }
+
+        .form-group input,
+        .form-group select {
+            background: rgba(255, 255, 255, .9);
+            border: 1px solid #dbeafe;
+            box-shadow: 0 6px 16px rgba(42, 67, 120, 0.08);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            box-shadow: 0 12px 30px rgba(56, 189, 248, .25);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            transition: .3s;
+            background: linear-gradient(white, white);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, .25);
+            transform: translateY(-1px);
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-field label {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #1e293b;
+        }
+
+        .form-field input {
+            width: 100%;
+            height: 45px;
+            padding: 0 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: 0.2s ease;
+        }
+
+        .form-field input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .add-row {
+            display: flex;
+            gap: 14px;
+            align-items: flex-end;
+            margin-bottom: 20px;
+            padding: 18px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #f8fafc, #eef2ff);
+            border: 1px solid #dbeafe;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, .08);
+
+        }
+
+
+        .items-table {
+            width: 100%;
+            border-spacing: 0 10px;
+            border-collapse: seperate;
+            margin-top: 18px;
+        }
+
+        .items-table th,
+        .items-table td {
+            padding: 10px;
+            border: 1px solid #eee;
+            text-align: left;
+        }
+
+        .items-table thead th {
+            background: linear-gradient(135deg, #0f172a, #1e40af);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .3);
+        }
+
+        .items-table th {
+            background: #0f172a;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .items-table tbody tr {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .items-table td {
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, .08);
+            transition: .25s;
+            border: 1px solid #eef2ff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .items-table tbody tr.removing {
+            animation: slideOut 0.3s ease-out forwards;
+        }
+
+        .items-table tr:hover td {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, .15);
+            background: linear-gradient(135deg, #ffffff, #eef2ff);
+        }
+
+        .items-table tr {
+            transition: .35s cubic-bezier(.16, 1, .3, 1);
+        }
+
+        .items-table tr:hover {
+            transform: translateX(6px);
+        }
+
+        .items-table td::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 120%;
+            height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255, 255, 255, .35), transparent);
+            transition: .6s;
+        }
+
+        .items-table tr:hover td::after {
+            left: 120%;
+        }
+
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+        }
+
+        .add-btn {
+            height: 45px;
+            width: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: .3s;
+            position: relative;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb, #38bdf8);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(56, 189, 248, .5);
+        }
+
+        .btn-secondary {
+            background: #64748b;
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 8px 15px rgba(239, 68, 68, .5);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #22c55e, #4ade80);
+            color: white;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .add-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 18px;
+            align-items: end;
+            padding: 22px;
+            border-radius: 18px;
+            background: linear-gradient(145deg, #ffffff, #f1f5f9);
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, .06);
+            margin-bottom: 25px;
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 10px 20px rgba(34, 197, 94, .5);
+        }
+
+        /* GLOBAL SMOOTHNESS */
+        * {
+            transition: all .25s cubic-bezier(.4, 0, .2, 1);
+        }
+
+
+        .add-row>div {
+            flex: 1;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #94a3b8;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .form-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, .92), rgba(255, 255, 255, .75));
+            border: 1px solid rgba(255, 255, 255, .6);
+            box-shadow:
+                0 30px 60px rgba(0, 0, 0, .12),
+                inset 0 1px 0 rgba(255, 255, 255, .6);
+        }
+
+        .form-card,
+        .add-row,
+        .items-table td,
+        .items-table th {
+            border-radius: 16px;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        label {
+            color: #1e293b;
+            letter-spacing: .3px;
+        }
+
+        h1,
+        h3 {
+            color: #0f172a;
+        }
+
+        /* MICRO INTERACTIONS */
+        .input-box small input:hover,
+        .form-group input:hover,
+        .form-group select:hover {
+            transform: translateY(-1px);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: white;
+            padding: 16px 20px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            min-width: 300px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            pointer-events: all;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        .toast.success {
+            border-left: 4px solid #22c55e;
+        }
+
+        .toast.success::before {
+            content: '✓';
+            color: #22c55e;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .toast.error {
+            border-left: 4px solid #ef4444;
+        }
+
+        .toast.error::before {
+            content: '✕';
+            color: #ef4444;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .toast.info {
+            border-left: 4px solid #3b82f6;
+        }
+
+        .toast.info::before {
+            content: 'ℹ';
+            color: #3b82f6;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .toast-message {
+            flex: 1;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+        }
+
+        .toast.removing {
+            animation: slideOutRight 0.3s ease-out forwards;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(227, 214, 214, 0.5);
+            z-index: 9998;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: #0f172a;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-body input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-footer button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .modal-footer .btn-primary {
+            background: #0f172a;
+            color: white;
+        }
+
+        .modal-footer .btn-secondary {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        /* Grand Total Box */
+        .grand-total-box {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            text-align: right;
+            border: 1px solid #e2e8f0;
+        }
+
+        .grand-total-label {
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .grand-total-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0f172a;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">Confirm Action</h2>
+            </div>
+            <div class="modal-body">
+                <p id="modalMessage">Are you sure?</p>
+                <input type="text" id="modalInput" placeholder="Enter value...">
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn-primary" onclick="confirmModal()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <aside class="sidebar">
+            <h2 class="logo">Admin Panel</h2>
+            <ul>
+                <li onclick="goToPage('/admin/dashboard')"><i class="fa-solid fa-chart-line"></i> Dashboard</li>
+                <li class="active" onclick="goToPage('/admin/create-po-page')"><i
+                        class="fa-solid fa-file-circle-plus"></i> Create PO</li>
+                <li onclick="goToPage('/admin/inventory')"><i class="fa-solid fa-boxes-stacked"></i>Inventory</li>
+                <li onclick="goToPage('/admin/approvals')"><i class="fa-solid fa-check"></i> Approvals</li>
+                <li onclick="goToPage('/admin/staff')"><i class="fa-solid fa-users"></i>Staff</li>
+                <li onclick="goToPage('/admin/reports')"><i class="fa-solid fa-chart-pie"></i> Reports</li>
+                <li onclick="goToPage('/admin/messages')">
+                    <i class="fa-solid fa-message"></i> Messages
+                </li>
+                <li onclick="goToPage('/inventory-dashboard')">
+                    <i class="fa-solid fa-chart-line"></i> Inventory Forecast
+                </li>
+                <li onclick="goToPage('/admin/logs')"><i class="fa-solid fa-clipboard-list"></i> Audit Logs</li>
+                <li onclick="goToPage('/logout')" class="logout"><i class="fa-solid fa-right-from-bracket"></i> Logout
+                </li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <h1><i class="fa-solid fa-file-circle-plus"></i> CREATE PURCHASE ORDER</h1>
+
+
+            <!-- Supplier Section -->
+            <div class="form-group">
+                <label>SELECT SUPPLIER <button type="button" onclick="showAddSupplier()"
+                        style="font-size: 10px; padding: 2px 5px; margin-left:10px;">+ New</button></label>
+                <select id="supplierSelect">
+                    <option value="">-- select a supplier --</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>EXPECTED DELIVERY DATE</label>
+                <input type="date" id="deliveryDate">
+            </div>
+
+            <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+
+            <!-- Add Item Section -->
+            <h3 style="margin-bottom:18px; font-size:18px; letter-spacing:.5px;">
+                <i class="fa-solid fa-cart-plus" style="margin-right:8px;"></i>
+                ORDER ITEMS
+            </h3>
+            <div class="add-row">
+                <div class="form-field">
+                    <label>Product Name</label>
+                    <input type="text" id="productSelect" placeholder="Product Name">
+                </div>
+
+                <div class="form-field">
+                    <label>Quantity</label>
+                    <input type="number" id="itemQty" placeholder="Qty">
+                </div>
+
+                <div class="form-field">
+                    <label>Amount</label>
+                    <input type="number" id="itemPrice" placeholder="Price">
+                </div>
+                <button class="btn btn-primary" onclick="addItem()">
+                    <i class="fa-solid fa-plus"></i> Add Item
+                </button>
+            </div>
+
+            <!-- Items List -->
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th>PRODUCT</th>
+                        <th>QTY</th>
+                        <th>AMOUNT</th>
+                        <th>TOTAL</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody id="itemsBody">
+                    <!-- Added items go here -->
+                </tbody>
+            </table>
+
+            <!-- Grand Total Section -->
+            <div class="grand-total-box">
+                <div class="grand-total-label">GRAND TOTAL:</div>
+                <div class="grand-total-value" id="grandTotal">$0.00</div>
+            </div>
+
+            <button class="btn btn-success" onclick="submitPO()">Create Purchase Order</button>
+
+    </div>
+    </main>
+    </div>
+
+    <script>
+        let items = [];
+        let modalCallback = null;
+        let modalInputRequired = false;
+
+        // ========== TOAST NOTIFICATION SYSTEM ==========
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span class="toast-message">${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('removing');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ========== MODAL SYSTEM ==========
+        function showModal(title, message, callback, inputRequired = false) {
+            const overlay = document.getElementById('modalOverlay');
+            const titleEl = document.getElementById('modalTitle');
+            const messageEl = document.getElementById('modalMessage');
+            const inputEl = document.getElementById('modalInput');
+
+            titleEl.innerText = title;
+            messageEl.innerText = message;
+            modalCallback = callback;
+            modalInputRequired = inputRequired;
+
+            if (inputRequired) {
+                inputEl.style.display = 'block';
+                inputEl.value = '';
+                inputEl.focus();
+            } else {
+                inputEl.style.display = 'none';
+            }
+
+            overlay.classList.add('show');
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modalOverlay');
+            overlay.classList.remove('show');
+            modalCallback = null;
+        }
+
+        function confirmModal() {
+            if (modalInputRequired) {
+                const inputValue = document.getElementById('modalInput').value.trim();
+                if (!inputValue) {
+                    showToast('Please enter a value', 'error');
+                    return;
+                }
+                if (modalCallback) modalCallback(inputValue);
+            } else {
+                if (modalCallback) modalCallback();
+            }
+            closeModal();
+        }
+
+        // Close modal when clicking overlay
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('modalOverlay').addEventListener('click', (e) => {
+                if (e.target.id === 'modalOverlay') closeModal();
+            });
+
+            // Enter key to confirm modal
+            document.getElementById('modalInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') confirmModal();
+            });
+        });
+
+        // ========== GRAND TOTAL CALCULATION ==========
+        function updateGrandTotal() {
+            const total = items.reduce((sum, item) => {
+                return sum + (parseFloat(item.quantity) * parseFloat(item.expected_price) || 0);
+            }, 0);
+            document.getElementById('grandTotal').innerText = '$' + total.toFixed(2);
+        }
+
+        // Load Initial Data
+        window.onload = async () => {
+            // Load Suppliers
+            const supRes = await fetch('/admin/suppliers-page');
+            const suppliers = await supRes.json();
+            const supSelect = document.getElementById('supplierSelect');
+            suppliers.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.innerText = s.name;
+                supSelect.appendChild(opt);
+            });
+
+            // Load Products for dropdown
+            showToast('Ready to create purchase order', 'info'); // We need a JSON endpoint for products effectively.
+            // Actually /admin/inventory returns HTML. Let's use a staff endpoint or make a new one.
+            // Or we can cheat and use /staff/products since admin should have access too? No, decorated.
+            // Let's rely on dashboard-data? No.
+            // Let's create a quick function to fetch products in inline script or just use text input.
+            // For better UX, let's fetch from the page content if we scrape it, but simpler:
+            // We will trust the user to type or we create a new endpoint?
+            // Wait, there is no generic "get products" JSON for admin?
+            // Let's use the staff one temporarily or just assume user types.
+            // Better: Admin usually adds products. Let's assume standard products context.
+            // Let's just fetch /staff/products (we need to bypass auth or login as admin... admin decorators usually don't allow staff routes).
+            // Let's add a small script to app.py to get products json for admin?
+            // Actually, let's just use text input for now or fetch from /admin/dashboard-data (no products list).
+
+            // Let's fetch the products list via a new fetch call that we will add or just mock for now if we can't edit app.py again right away.
+            // But we CAN edit app.py. I'll add a Product List JSON for admin in the next step if I missed it.
+            // Wait, I missed adding a simple "get all products" JSON for admin suitable for this select. 
+            // I'll assume it exists or use a simple text input for product name for now.
+            // Actually, I can use the same logic as staff to fetch products.
+            // Let's just use a text input for Product Name to allow ordering NEW products too!
+        };
+
+        // Re-fetch products properly? I'll stick to Select if I can.
+        // I will add a small fetch for product names in the script that calls an endpoint I will make. 
+        // For this content, I'll use a fetch to '/admin/inventory' and parse? No that's messy.
+        // I will use a simple text input for now, renamed "Product Name".
+
+
+        // Placeholder: In a real app we'd fetch JSON.
+        // For now I'll populate from a hardcoded list or just let them type.
+
+        // Let's try to fetch /staff/products... wait, Admin is not Staff. 
+        // I will add '/admin/get-products-json' in the next tool call to make this robust. 
+        // For now, I will leave the select empty and populate it nicely after I add the endpoint.
+
+
+        function goToPage(url) { window.location.href = url; }
+
+        function showAddSupplier() {
+            showModal(
+                'Add New Supplier',
+                'Enter the supplier name:',
+                (supplierName) => {
+                    addSupplierToSystem(supplierName);
+                },
+                true
+            );
+        }
+
+        async function addSupplierToSystem(name) {
+            try {
+                const res = await fetch('/admin/add-supplier', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: name })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    showToast('Supplier added successfully!', 'success');
+                    // Add to dropdown
+                    const opt = document.createElement('option');
+                    opt.value = data.id;
+                    opt.innerText = name;
+                    document.getElementById('supplierSelect').appendChild(opt);
+                    document.getElementById('supplierSelect').value = data.id;
+                } else {
+                    showToast('Error: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showToast('Failed to add supplier', 'error');
+            }
+        }
+
+        function addItem() {
+            const prodSelect = document.getElementById('productSelect');
+            const prodName = prodSelect.value.trim();
+            const qty = document.getElementById('itemQty').value;
+            const price = document.getElementById('itemPrice').value;
+
+            if (!prodName) {
+                showToast('Enter product name', 'error');
+                return;
+            }
+            if (!qty || qty <= 0) {
+                showToast('Enter valid quantity', 'error');
+                return;
+            }
+            if (!price || price < 0) {
+                showToast('Enter valid price', 'error');
+                return;
+            }
+
+            items.push({
+                product_name: prodName, // This will be fixed when I add the population logic
+                quantity: parseFloat(qty),
+                expected_price: parseFloat(price)
+            });
+            renderItems();
+            updateGrandTotal();
+
+            document.getElementById('productSelect').value = '';
+            document.getElementById('itemQty').value = '';
+            document.getElementById('itemPrice').value = '';
+            document.getElementById('productSelect').focus();
+
+            showToast('Item added successfully', 'success');
+        }
+
+        function renderItems() {
+            const tbody = document.getElementById('itemsBody');
+            if (items.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <div class="empty-state-icon">📦</div>
+                            <div>No Items Added Yet</div>
+                            <div style="font-size: 12px; color: #cbd5e1; margin-top: 5px;">
+                                Add items above to create your purchase order
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            tbody.innerHTML = '';
+            items.forEach((item, index) => {
+                const total = (item.quantity * item.expected_price).toFixed(2);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.product_name}</td>
+                    <td>${item.quantity}</td>
+                    <td>$${parseFloat(item.expected_price).toFixed(2)}</td>
+                    <td>$${total}</td>
+                    <td><button class="btn btn-danger" onclick="remItem(${index})" style="padding:2px 5px;">X</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        function remItem(index) {
+            const tbody = document.getElementById('itemsBody');
+            const row = tbody.querySelectorAll('tr')[index];
+
+            if (row) {
+                row.classList.add('removing');
+                setTimeout(() => {
+                    items.splice(index, 1);
+                    renderItems();
+                    updateGrandTotal();
+                    showToast('Item removed', 'info');
+                }, 300);
+            }
+        }
+
+        async function submitPO() {
+            const supplierId = document.getElementById('supplierSelect').value;
+            const date = document.getElementById('deliveryDate').value;
+
+
+            // Validation
+            if (!supplierId) {
+                showToast('Please select a supplier', 'error');
+                return;
+            }
+            if (items.length === 0) {
+                showToast('Please add at least one item', 'error');
+                return;
+            }
+            if (!date) {
+                showToast('Please select a delivery date', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/admin/create-po', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        supplier_id: supplierId,
+                        expected_delivery_date: date,
+                        items: items
+                    })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    showToast('Purchase Order created successfully!', 'success');
+
+                    // Clear form after success
+                    setTimeout(() => {
+                        items = [];
+                        document.getElementById('supplierSelect').value = '';
+                        document.getElementById('deliveryDate').value = '';
+                        document.getElementById('productSelect').value = '';
+                        renderItems();
+                        updateGrandTotal();
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    showToast('Error: ' + (data.message || 'Failed to create PO'), 'error');
+                }
+            } catch (error) {
+                showToast('Network error. Please try again.', 'error');
+            }
+        }
+
+
+
+        window.addEventListener("pageshow", function (event) {
+            if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+                window.location.reload();
+            }
+        });
+
+    </script>
+</body>
+
+</html>

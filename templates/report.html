@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Admin | Reports</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+            transition: .25s ease;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1f2937;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background:
+                radial-gradient(circle at top right, #60a5fa33, transparent 40%),
+                linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: white;
+            padding: 20px;
+            height: 100%;
+            position: fixed;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, .4);
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            padding: 20px 0;
+            background: #0f172a;
+            margin: -20px -20px 30px -20px;
+            color: white;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar ul li {
+            padding: 13px 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            color: white;
+        }
+
+        .sidebar ul li i {
+            font-size: 16px;
+        }
+
+        .sidebar ul li:hover {
+            background: #1e40af;
+            transform: translateX(6px);
+            color: white;
+        }
+
+        .sidebar ul li.active {
+            background: #1e40af;
+            color: white;
+        }
+
+        .sidebar ul li.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: #38bdf8;
+            border-radius: 0 8px 8px 0;
+            box-shadow: 0 0 10px #38bdf8;
+        }
+
+        .sidebar ul li.active i {
+            color: #38bdf8;
+            filter: drop-shadow(0 0 6px #38bdf8);
+        }
+
+        .sidebar .logout {
+            background: #dc2626;
+            margin-top: 40px;
+            color: white;
+        }
+
+        /* Main */
+        /*.main {
+            flex: 1;
+            padding: 30px;
+        }*/
+
+        .main-content {
+            margin-left: 240px;
+            padding: 30px;
+            width: 100%;
+            animation: fade .6s ease;
+            background: linear-gradient(to bottom, #f8fafc, #eef2ff);
+        }
+
+        @keyframes fade {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin: 8px 0 24px;
+        }
+
+        /* Filters */
+        .filters {
+            margin-bottom: 20px;
+        }
+
+        .filters select {
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 2px solid #3b82f6;
+
+            background: #1e3a8a;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+        }
+
+        .filters select:hover {
+            background: #1e3a8a;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(59, 130, 246, 0.25);
+        }
+
+        .filters select:focus {
+            outline: none;
+            background: #1e3a8a;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25);
+        }
+
+        /* Table */
+        .table-card {
+            background: rgba(255, 255, 255, .95);
+            padding: 22px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, .08);
+            margin-top: 12px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+
+        th {
+            color: #475569;
+            font-size: 13px;
+            text-transform: uppercase;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        td,
+        th {
+            padding: 14px;
+            text-align: center;
+        }
+
+        tr {
+            transition: all .25s ease;
+        }
+
+        tbody tr {
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        tbody tr:hover {
+            background: #eff6ff;
+            transform: scale(1.01);
+        }
+
+        tbody td {
+            transition: color 0.25s ease;
+        }
+
+        tbody tr:hover td {
+            color: #1d4ed8;
+
+            tbody tr:hover td {
+                box-shadow: inset 0 0 0 999px rgba(37, 99, 235, 0.03);
+            }
+
+        }
+
+
+        .table-card table tr {
+            transition: all 0.25s ease;
+        }
+
+        .table-card table tbody tr:hover {
+            background: rgba(37, 99, 235, 0.06);
+            transform: scale(1.003);
+        }
+
+        .table-card td,
+        .table-card th {
+            transition: all 0.25s ease;
+        }
+
+        .table-card tbody tr:hover td {
+            color: #1e40af;
+            font-weight: 600;
+        }
+
+        .table-card tbody tr:hover {
+            box-shadow: inset 4px 0 0 #2563eb;
+        }
+
+
+
+        /* Status pills */
+        .status {
+            padding: 6px 14px;
+            border-radius: 999px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .ok {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            box-shadow: 0 4px 10px rgba(34, 197, 94, .4);
+        }
+
+        .pending {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            box-shadow: 0 4px 10px rgba(251, 191, 36, .4);
+        }
+
+        /*th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 15px;
+            color: white;
+            font-size: 12px;
+        }
+
+        .ok {
+            background: green;
+        }
+
+        .pending {
+            background: orange;
+        }*/
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">Admin Panel</div>
+
+            <ul>
+                <li onclick="goToPage('/admin/dashboard')"><i class="fa-solid fa-chart-line"></i> Dashboard</li>
+                <li onclick="goToPage('/admin/create-po-page')"><i class="fa-solid fa-plus"></i> Create PO</li>
+                <li onclick="goToPage('/admin/inventory')"><i class="fa-solid fa-boxes-stacked"></i> Inventory</li>
+                <li onclick="goToPage('/admin/approvals')"><i class="fa-solid fa-check"></i> Approvals</li>
+                <li onclick="goToPage('/admin/staff')"><i class="fa-solid fa-users"></i> Staff</li>
+                <li class="active" onclick="goToPage('/admin/reports')"><i class="fa-solid fa-chart-pie"></i> Reports
+                </li>
+                <li onclick="goToPage('/admin/messages')"><i class="fa-solid fa-message"></i> Messages</li>
+                <li onclick="goToPage('/inventory-dashboard')">
+                    <i class="fa-solid fa-chart-line"></i> Inventory Forecast
+                </li>
+                <li onclick="goToPage('/admin/logs')"><i class="fa-solid fa-clipboard-list"></i> Audit Logs</li>
+                <li class="logout" onclick="goToPage('/logout')"><i class="fa-solid fa-right-from-bracket"></i>
+                    Logout</li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" style="display: flex; justify-content: center; align-items: center; min-height: 100vh; background: none;">
+            <iframe title="new" width="600" height="373.5" src="https://app.powerbi.com/view?r=eyJrIjoiMjFhZGNjZGEtZjExZC00MWQ0LWIyMzAtYjA0NzM1YThjYjdkIiwidCI6ImM5ZDkxZTM2LTIzY2MtNGZkOC04ZDQyLTZmM2MxYmQ2MzJjYSIsImMiOjZ9" frameborder="0" allowFullScreen="true"></iframe>
+        </main>
+    </div>
+
+    <script>
+
+        window.addEventListener("pageshow", function (event) {
+            if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+                window.location.reload();
+            }
+        });
+
+        function goToPage(page) {
+            window.location.href = page;
+        }
+        function filterReport() {
+            const type = document.getElementById("reportType").value;
+
+            if (type === "all") {
+                renderReports(allReports);
+            } else {
+                const filtered = allReports.filter(r => r.type === type);
+                renderReports(filtered);
+            }
+        }
+
+        let allReports = [];
+
+        fetch("/admin/reports-data")
+            .then(res => res.json())
+            .then(data => {
+                allReports = data;
+                renderReports(data);
+            });
+
+        function renderReports(data) {
+            const table = document.getElementById("reportTable");
+            table.innerHTML = "";
+
+            data.forEach(r => {
+                table.innerHTML += `
+            <tr>
+                <td>${r.date}</td>
+                <td>${r.product}</td>
+                <td>${r.category}</td>
+                <td>${r.quantity}</td>
+                <td>₹${r.cost ? parseFloat(r.cost).toFixed(2) : '0.00'}</td>
+                <td>${r.type}</td>
+                <td>
+                    <span class="status ${r.status === 'approved' ? 'ok' : 'pending'}">
+                        ${r.status}
+                    </span>
+                </td>
+            </tr>
+        `;
+            });
+        }
+    </script>
+</body>
+
+</html>

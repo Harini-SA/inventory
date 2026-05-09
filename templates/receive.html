@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <title>Receive Goods | Staff Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      transition: .3s ease;
+    }
+
+    body {
+      background: #eef3fb;
+      color: #1f2937;
+    }
+
+    .container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+
+    .sidebar {
+      width: 240px;
+      background:
+        radial-gradient(circle at top right, #60a5fa33, transparent 40%),
+        linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: white;
+      padding: 20px;
+      position: fixed;
+      height: 100%;
+      box-shadow: 4px 0 20px rgba(0, 0, 0, .4);
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      font-size: 22px;
+      margin-bottom: 30px;
+      color: white;
+      font-weight: 600;
+    }
+
+    .sidebar ul {
+      list-style: none;
+    }
+
+    .sidebar li {
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    .siderbar li i {
+      font-size: 16px;
+    }
+
+    .sidebar li:hover {
+      background: #1e40af;
+      transform: translateX(6px);
+    }
+
+    .sidebar li.active {
+      background: #2563eb;
+    }
+
+    .sidebar li.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 4px;
+      height: 100%;
+      background: #38bdf8;
+      border-radius: 0 8px 8px 0;
+      box-shadow: 0 0 10px #38bdf8;
+    }
+
+    .sidebar li.active i {
+      color: #38bdf8;
+      filter: drop-shadow(0 0 6px #38bdf8);
+    }
+
+    .logout {
+      background: #dc2626 !important;
+      margin-top: 40px;
+    }
+
+
+
+    .page-wrapper {
+      display: flex;
+      min-height: 100vh;
+    }
+
+
+
+    .main {
+      margin-left: 270px;
+      /* 240px sidebar + 30px gap */
+      padding: 30px;
+      width: calc(100% - 270px);
+      animation: fade .6s ease;
+      border-left: 1px solid #e5e7eb;
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .main h1 {
+      font-size: 26px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: #0f172a;
+    }
+
+    .content-card {
+      width: 100%;
+      max-width: 900px;
+    }
+
+
+    /* ===== FORM CARD ===== */
+
+    .form-card {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, .08);
+      margin-bottom: 30px;
+    }
+
+    .form-group {
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 8px;
+      color: #334155;
+      letter-spacing: .3px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 13px 14px;
+      border: 2px solid #dbeafe;
+      border-radius: 14px;
+      font-size: 14px;
+      background: #f8fafc;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      background: white;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, .15);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: none;
+    }
+
+    .full-width {
+      grid-column: span 2;
+    }
+
+    /* ===== PO SECTION ===== */
+
+    .po-section {
+      background: linear-gradient(135deg, #e0f2fe, #f0f9ff);
+      padding: 18px;
+      border-radius: 16px;
+      border: 1px solid #bae6fd;
+    }
+
+    /* ===== TABLE ===== */
+
+    .table-card {
+      background: white;
+      padding: 20px;
+      border-radius: 18px;
+      margin-top: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 10px;
+      margin-top: 15px;
+    }
+
+    thead tr {
+      background: #f1f5f9;
+    }
+
+    th {
+      padding: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+      text-align: left;
+    }
+
+    tbody tr {
+      background: white;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .05);
+      border-radius: 14px;
+    }
+
+    tbody tr:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 25px rgba(0, 0, 0, .1);
+    }
+
+    td {
+      padding: 14px;
+    }
+
+    td input {
+      width: 100%;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f9fafb;
+    }
+
+    td input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
+      background: white;
+    }
+
+    /* ===== BUTTONS ===== */
+
+    .btn,
+    .submit {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: white;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      box-shadow: 0 10px 25px rgba(37, 99, 235, .3);
+    }
+
+    .btn:hover,
+    .submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 35px rgba(37, 99, 235, .4);
+    }
+
+    .submit {
+      margin-top: 20px;
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      box-shadow: 0 10px 25px rgba(34, 197, 94, .3);
+    }
+
+    .submit:hover {
+      box-shadow: 0 15px 35px rgba(34, 197, 94, .4);
+    }
+
+    /* ===== MODAL ===== */
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      animation: fadeIn .2s ease;
+    }
+
+    .confirm-box {
+      background: white;
+      padding: 22px 28px;
+      width: 380px;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, .25);
+      animation: slideUp .25s ease;
+    }
+
+    .confirm-box h2 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .confirm-box p {
+      font-size: 14px;
+      color: #64748b;
+      margin-bottom: 18px;
+    }
+
+    .confirm-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+
+    /* ===== Toast Styles (Premium) ===== */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+    }
+
+    .toast {
+      background: white;
+      padding: 16px 24px;
+      border-radius: 12px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      min-width: 300px;
+      border-left: 6px solid #3b82f6;
+      animation: slideInR 0.3s ease-out;
+      transition: all 0.3s ease;
+      color: #1f2937;
+    }
+
+    .toast.success {
+      border-left-color: #22c55e;
+    }
+
+    .toast.error {
+      border-left-color: #ef4444;
+    }
+
+    .toast.removing {
+      opacity: 0;
+      transform: translateX(20px);
+    }
+
+    @keyframes slideInR {
+      from {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .modal-btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .modal-btn.cancel {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .modal-btn.confirm {
+      background: #2563eb;
+      color: white;
+    }
+
+
+    .modal-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(0.95);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-wrapper">
+    <div class="container">
+      <aside class="sidebar">
+        <h2>STAFF PANEL</h2>
+        <ul>
+          <li onclick="goToPage('/staff/dashboard')">
+            <i class="fa-solid fa-chart-line"></i>Dashboard
+          </li>
+          <li onclick="goToPage('/staff/update-stock-page')">
+            <i class="fa-solid fa-warehouse"></i>
+            Stock Update
+          </li>
+          <li class="active"><i class="fa-solid fa-truck-ramp-box"></i>Receive Goods</li>
+          <li onclick="goToPage('/staff/issue')">
+            <i class="fa-solid fa-box-open"></i>Customer Sales
+          </li>
+          <li onclick="goToPage('/staff/expiry')">
+            <i class="fa-solid fa-clock"></i>Expiry & Damage
+          </li>
+          <li onclick="goToPage('/staff/requests')">
+            <i class="fa-solid fa-list"></i>My Requests
+          </li>
+          
+          <li onclick="goToPage('/staff/messages')">
+            <i class="fa-solid fa-message"></i>Messages
+          </li>
+          <li class="logout" onclick="goToPage('/logout')">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>Logout
+          </li>
+        </ul>
+      </aside>
+
+      <!-- Confirmation Modal -->
+      <div class="toast-container" id="toastContainer"></div>
+      <div class="main">
+        <!-- Confirmation Modal -->
+        <div id="confirmModal" class="modal-overlay" style="display:none;">
+          <div class="confirm-box">
+            <h2>Confirm Submission</h2>
+            <p>Are you sure you want to submit these received goods? This action cannot be undone.</p>
+            <div class="confirm-buttons">
+              <button class="modal-btn cancel" onclick="closeConfirmModal()">Cancel</button>
+              <button class="modal-btn confirm" onclick="submitReceiptConfirmed()">Confirm Submit</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-card">
+          <h1><i class="fa-solid fa-truck-ramp-box"></i> RECEIVE GOODS</h1>
+
+          <div class="form-card">
+            <div class="form-group po-section">
+              <label>SELECT PURCHASE ORDER</label>
+              <select id="poSelect" onchange="loadPO()">
+                <option value="">-- No PO (Manual Entry) --</option>
+                <!-- POs loaded here -->
+              </select>
+              <p id="poDetails" style="font-size: 13px; color: #64748b; margin-top: 5px;"></p>
+            </div>
+
+            <div id="manualEntry">
+              <!-- Shown if NO PO selected, or manual override -->
+              <h3>ENTER GOODS DETAILS</h3>
+              <!-- Use a table for items -->
+              <table id="inputTable">
+                <thead>
+                  <tr>
+                    <th>PRODUCT</th>
+                    <th>PRODUCT ID</th>
+                    <th>QUANTITY</th>
+                    <th>EXPIRY DATE</th>
+                    <th>ISSUE/DAMAGE?</th>
+                    <th>ACTION</th>
+                  </tr>
+                </thead>
+                <tbody id="inputBody">
+                  <!-- Rows will be generated -->
+                </tbody>
+              </table>
+              <button class="btn btn-primary" onclick="addRow()" style="margin-top: 10px; padding: 5px 10px;"><i
+                  class="fa-solid fa-plus"></i> Add Item</button>
+            </div>
+
+            <div class="form-group" style="margin-top: 20px;">
+              <label>GENERAL REMARKS/ INVOICE NUMBER</label>
+              <textarea id="remarks" placeholder="Enter invoice number and any general remarks"></textarea>
+            </div>
+
+            <button class="submit" onclick="submitReceipt()" id="submitBtn">Submit Received Goods</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+  </div>
+
+
+  <script>
+    function goToPage(url) { window.location.href = url; }
+
+    let currentPO = null;
+
+    // Toast notification function
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('removing');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // Modal functions
+    function openConfirmModal() {
+      document.getElementById('confirmModal').style.display = "flex";
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').style.display = "none";
+    }
+
+
+    window.onload = async () => {
+      // Load POs
+      const res = await fetch('/staff/get-pending-pos');
+      const pos = await res.json();
+      const select = document.getElementById('poSelect');
+      pos.forEach(po => {
+        let opt = document.createElement('option');
+        opt.value = po.id;
+        opt.innerText = `PO #${po.id} - ${po.supplier} (Exp: ${po.expected_date})`;
+        select.appendChild(opt);
+      });
+      addRow(); // Add one empty row by default
+    };
+
+    async function loadPO() {
+      const id = document.getElementById('poSelect').value;
+      const tbody = document.getElementById('inputBody');
+      tbody.innerHTML = ''; // Request clear
+
+      if (!id) {
+        currentPO = null;
+        document.getElementById('poDetails').innerText = "";
+        addRow();
+        return;
+      }
+
+      const res = await fetch(`/staff/get-po-details/${id}`);
+      const data = await res.json();
+      currentPO = data;
+
+      document.getElementById('poDetails').innerText = `Supplier: ${data.supplier} | Contains ${data.items.length} pending items.`;
+
+      // Pre-fill table with PO items
+      data.items.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+                <td><input type="text" value="${item.product_name}" readonly style="background:#f1f5f9;"></td>
+                <td><input type="text" class="prodId" placeholder="ID/SKU"></td>
+                <td>
+                    <input type="number" class="qty" value="${item.remaining_qty}" min="1" max="${item.remaining_qty}" step="1" required>
+                    <div style="font-size:10px; color:gray;">Max: ${item.remaining_qty}</div>
+                </td>
+                <td><input type="date" class="expiry"></td>
+                <td><input type="text" class="issue" placeholder="e.g. 2 Damaged"></td>
+                <td><button onclick="this.parentElement.parentElement.remove()">Remove</button></td>
+             `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function addRow() {
+      const tbody = document.getElementById('inputBody');
+      const row = document.createElement('tr');
+      row.innerHTML = `
+           <td><input type="text" class="prodName" placeholder="Product Name"></td>
+           <td><input type="text" class="prodId" placeholder="ID/SKU"></td>
+           <td><input type="number" class="qty" placeholder="Qty" min="1" step="1" required></td>
+           <td><input type="date" class="expiry"></td>
+           <td><input type="text" class="issue" placeholder="Optional Issue"></td>
+           <td><button onclick="this.parentElement.parentElement.remove()">Remove</button></td>
+        `;
+      tbody.appendChild(row);
+    }
+
+    async function submitReceipt() {
+      const rows = document.querySelectorAll('#inputBody tr');
+      let items = [];
+      let hasErrors = false;
+
+      rows.forEach((row, index) => {
+        // Select the specific product name input if it exists (manual entry), otherwise select the readonly input (from PO)
+        const prodInput = row.querySelector('.prodName') || row.querySelector('input[readonly]');
+        const qtyInput = row.querySelector('.qty');
+        const expInput = row.querySelector('.expiry');
+        const issueInput = row.querySelector('.issue');
+
+        // Skip empty rows
+        if (!prodInput?.value?.trim() && !qtyInput?.value) {
+          return;
+        }
+
+        // Validate product name exists
+        if (!prodInput?.value?.trim()) {
+          showToast(`Row ${index + 1}: Product name is required`, 'error');
+          hasErrors = true;
+          return;
+        }
+
+        // Validate quantity is provided
+        if (!qtyInput?.value) {
+          showToast(`Row ${index + 1}: Quantity is required`, 'error');
+          hasErrors = true;
+          return;
+        }
+
+        const qty = parseInt(qtyInput.value);
+
+        // Validate quantity is not negative
+        if (qty < 1) {
+          showToast(`Row ${index + 1}: Quantity must be greater than 0`, 'error');
+          hasErrors = true;
+          return;
+        }
+
+        // Validate quantity doesn't exceed expected (for PO items)
+        if (qtyInput.max && qty > parseInt(qtyInput.max)) {
+          showToast(`Row ${index + 1}: Quantity cannot exceed ${qtyInput.max}`, 'error');
+          hasErrors = true;
+          return;
+        }
+
+        /* Validate expiry date is provided
+        if (!expInput?.value) {
+          showToast(`Row ${index + 1}: Expiry date is required`, 'error');
+          hasErrors = true;
+          return;
+        }*/
+
+        // Validate expiry date is in the future if provided
+        if (expInput?.value) {
+          const expDate = new Date(expInput.value);
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+
+          if (expDate < today) {
+            showToast(`Row ${index + 1}: Expiry date must be in the future`, 'error');
+            hasErrors = true;
+            return;
+          }
+        }
+
+        const prodIdInput = row.querySelector('.prodId');
+
+        items.push({
+          product: prodInput.value,
+          product_id: prodIdInput?.value || '',
+          quantity: qty,
+          expiry_date: expInput.value,
+          issues: issueInput?.value || '',
+          supplier: currentPO ? currentPO.supplier : "Manual Entry"
+        });
+      });
+
+      if (hasErrors || items.length === 0) {
+        if (!hasErrors) {
+          showToast("Please add at least one valid item.", 'error');
+        }
+        return;
+      }
+
+      // Store items for confirmation
+      window.pendingSubmission = {
+        items: items,
+        remarks: document.getElementById('remarks').value
+      };
+
+      // Open confirmation modal
+      openConfirmModal();
+    }
+
+    async function submitReceiptConfirmed() {
+      const payload = {
+        po_id: currentPO ? currentPO.id : null,
+        items: window.pendingSubmission.items.map(i => ({ ...i, remarks: window.pendingSubmission.remarks }))
+      };
+
+      const res = await fetch('/staff/receive-goods', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await res.json();
+      closeConfirmModal();
+
+      if (res.ok) {
+        showToast(result.message || "Goods received successfully!", 'success');
+        setTimeout(() => location.reload(), 1500);
+      } else {
+        showToast(result.message || "An error occurred.", 'error');
+      }
+    }
+    // Close modal when clicking outside of it
+    window.addEventListener('click', function (event) {
+      const modal = document.getElementById('confirmModal');
+      if (event.target === modal) {
+        closeConfirmModal();
+      }
+    });
+
+    window.addEventListener("pageshow", function (event) {
+      if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+        window.location.reload();
+      }
+    });
+  </script>
+</body>
+
+</html>

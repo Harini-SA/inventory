@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Expiry & Damage | Staff Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+            transition: .3s ease;
+        }
+
+        body {
+            background: #f4f6f9;
+            color: #1f2937;
+        }
+
+        .sidebar {
+            width: 240px;
+            background:
+                radial-gradient(circle at top right, #60a5fa33, transparent 40%),
+                linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: white;
+            padding: 20px;
+            position: fixed;
+            height: 100%;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, .4);
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            font-size: 22px;
+            margin-bottom: 30px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar li {
+            padding: 13px 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+        }
+
+        .siderbar li i {
+            font-size: 16px;
+        }
+
+        .sidebar li:hover {
+            background: #1e40af;
+            transform: translateX(6px);
+        }
+
+        .sidebar li.active {
+            background: #2563eb;
+        }
+
+        .sidebar li.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: #38bdf8;
+            border-radius: 0 8px 8px 0;
+            box-shadow: 0 0 10px #38bdf8;
+        }
+
+        .sidebar li.active i {
+            color: #38bdf8;
+            filter: drop-shadow(0 0 6px #38bdf8);
+        }
+
+        .logout {
+            background: #dc2626 !important;
+            margin-top: 40px;
+        }
+
+        .main {
+            margin-left: 240px;
+            padding: 30px;
+            min-height: 100vh;
+            animation: fade .6s ease;
+        }
+
+        @keyframes fade {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header,
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .subtitle {
+            color: gray;
+            margin-bottom: 20px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, .08);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #334155;
+            letter-spacing: .3px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 13px 14px;
+            border: 2px solid #dbeafe;
+            border-radius: 14px;
+            font-size: 14px;
+            background: #f8fafc;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, .15);
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: none;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .buttons {
+            grid-column: span 2;
+            display: flex;
+            gap: 10px;
+        }
+
+        .submit {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(34, 197, 94, .4);
+        }
+
+        .reset {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+
+        .reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(129, 27, 40, 0.4);
+        }
+
+        .table-card {
+            background: white;
+            padding: 20px;
+            border-radius: 18px;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 10px;
+            margin-top: 15px;
+        }
+
+        thead tr {
+            background: #f1f5f9;
+        }
+
+        th {
+            padding: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            text-align: center;
+        }
+
+        tbody tr {
+            background: white;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, .05);
+            border-radius: 14px;
+        }
+
+        tbody tr:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, .1);
+        }
+
+        td {
+            padding: 14px;
+            text-align: center;
+        }
+
+        td input {
+            width: 100%;
+            padding: 8px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #f9fafb;
+        }
+
+        td input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
+            background: white;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 15px;
+            color: white;
+            font-size: 12px;
+        }
+
+        .pending {
+            background: orange;
+        }
+
+        .approved {
+            background: green;
+        }
+
+        .rejected {
+            background: red;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #9ca3af;
+        }
+
+        /* ===== Toast Styles (Premium) ===== */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .toast {
+            background: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            min-width: 300px;
+            border-left: 6px solid #3b82f6;
+            animation: slideInR 0.3s ease-out;
+            transition: all 0.3s ease;
+            color: #1f2937;
+        }
+
+        .toast.success {
+            border-left-color: #22c55e;
+        }
+
+        .toast.error {
+            border-left-color: #ef4444;
+        }
+
+        .toast.removing {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+
+        @keyframes slideInR {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Confirmation Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9998;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: #0f172a;
+            font-size: 18px;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+            color: #475569;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .modal-footer button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.25s;
+        }
+
+        .modal-footer .btn-cancel {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .modal-footer .btn-confirm {
+            background: #dc2626;
+            color: white;
+        }
+
+        .modal-footer .btn-confirm:hover {
+            background: #b91c1c;
+        }
+
+        /* Row fade animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        tr.fade-in {
+            animation: fadeIn 0.4s ease-in;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <h2>STAFF PANEL</h2>
+        <ul>
+            <li onclick="goToPage('/staff/dashboard')">
+                <i class="fa-solid fa-chart-line"></i>Dashboard
+            </li>
+            <li onclick="goToPage('/staff/update-stock-page')">
+                <i class="fa-solid fa-warehouse"></i>Stock Update
+            </li>
+            <li onclick="goToPage('/staff/receive-goods')">
+                <i class="fa-solid fa-truck-ramp-box"></i>Receive Goods
+            </li>
+            <li onclick="goToPage('/staff/issue')">
+                <i class="fa-solid fa-box-open"></i> Customer Sales
+            </li>
+            <li class="active" onclick="goToPage('/staff/expiry')">
+                <i class="fa-solid fa-clock"></i> Expiry & Damage
+            </li>
+            <li onclick="goToPage('/staff/requests')">
+                <i class="fa-solid fa-list"></i> My Requests
+            </li>
+           
+            <li onclick="goToPage('/staff/messages')">
+                <i class="fa-solid fa-message"></i>Messages
+            </li>
+            <li class="logout" onclick="goToPage('/logout')"><i class="fa-solid fa-arrow-right-from-bracket"></i>Logout
+            </li>
+        </ul>
+    </div>
+    <div class="main">
+        <h1><i class="fa-solid fa-clock"></i> EXPIRY & DAMAGE REPORT</h1>
+        <p class="subtitle">Report expired or damaged products</p>
+        <form id="damageForm" class="form-card">
+            <div class="form-group">
+                <label>PRODUCT NAME</label>
+                <select id="product" required>
+                    <option value="">Select Product</option>
+                    {% for product in products %}
+                    <option value="{{ product.name }}">{{ product.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>ISSUE TYPE</label>
+                <select id="issueType" required>
+                    <option value="">Select Type</option>
+                    <option value="expired">Expired</option>
+                    <option value="damaged">Damaged</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>QUANTITY</label>
+                <input id="quantity" type="number" min="1" step="1" placeholder="Enter quantity" required>
+                <small id="qtyWarning" style="color: #dc2626; font-size: 12px; margin-top: 4px; display: none;"></small>
+            </div>
+            <div class="form-group">
+                <label>DATE DETECTED</label>
+                <input id="dateDetected" type="date" required>
+            </div>
+            <div class="form-group full-width">
+                <label>REASON</label>
+                <textarea id="remarks" placeholder="Describe damage or expiry reason"></textarea>
+            </div>
+            <div class="buttons">
+                <button type="submit" class="submit">Submit Report</button>
+                <button type="reset" class="reset">Reset</button>
+            </div>
+        </form>
+        <div class="table-card">
+            <h2>REPORTED ITEMS</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>DATE</th>
+                        <th>PRODUCT</th>
+                        <th>TYPE</th>
+                        <th>QUANTITY</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+                <tbody id="damageTable">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Confirm Report Submission</h2>
+            </div>
+            <div class="modal-body" id="confirmMessage">
+                Are you sure you want to submit this report?
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeConfirmModal()">Cancel</button>
+                <button class="btn-confirm" onclick="submitConfirmed()">Submit Report</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentFormData = null;
+        let productStockMap = {};
+
+        // Toast notification function
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('removing');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Modal functions
+        function showConfirmModal(message) {
+            document.getElementById('confirmMessage').innerText = message;
+            document.getElementById('confirmModal').classList.add('show');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.remove('show');
+            currentFormData = null;
+        }
+
+        // Close modal when clicking overlay
+        document.getElementById('confirmModal').addEventListener('click', (e) => {
+            if (e.target.id === 'confirmModal') closeConfirmModal();
+        });
+
+        // Load product stock information
+        async function loadProductStock() {
+            try {
+                const res = await fetch('/staff/get-product-stock');
+                if (res.ok) {
+                    const data = await res.json();
+                    productStockMap = {};
+                    data.forEach(product => {
+                        productStockMap[product.name] = product.current_stock || 0;
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading product stock:', error);
+            }
+        }
+
+        function goToPage(url) {
+            window.location.href = url;
+        }
+
+        // Set date input restrictions
+        document.addEventListener('DOMContentLoaded', function () {
+            const dateInput = document.getElementById('dateDetected');
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.max = today;
+
+            // Validate quantity when product changes
+            document.getElementById('product').addEventListener('change', updateQuantityLimit);
+        });
+
+        // Update quantity max based on available stock
+        function updateQuantityLimit() {
+            const product = document.getElementById('product').value;
+            const quantityInput = document.getElementById('quantity');
+            const qtyWarning = document.getElementById('qtyWarning');
+
+            if (product && productStockMap[product]) {
+                const availableStock = productStockMap[product];
+                quantityInput.max = availableStock;
+                qtyWarning.style.display = 'none';
+            } else {
+                quantityInput.removeAttribute('max');
+            }
+        }
+
+        document.getElementById("damageForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const product = document.getElementById("product").value;
+            const issueType = document.getElementById("issueType").value;
+            const quantity = parseInt(document.getElementById("quantity").value);
+            const dateDetected = document.getElementById("dateDetected").value;
+            const remarks = document.getElementById("remarks").value;
+
+            // Validate required fields
+            if (!product || !issueType || !quantity || !dateDetected) {
+                showToast("Please fill all required fields.", 'error');
+                return;
+            }
+
+            // Validate quantity
+            if (quantity <= 0) {
+                showToast("Quantity must be greater than 0.", 'error');
+                return;
+            }
+
+            // Validate quantity doesn't exceed available stock
+            if (productStockMap[product] && quantity > productStockMap[product]) {
+                showToast(`Quantity cannot exceed available stock (${productStockMap[product]}).`, 'error');
+                return;
+            }
+
+            // Validate date is not in future
+            const selectedDate = new Date(dateDetected);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            if (selectedDate > today) {
+                showToast("Date detected cannot be in the future.", 'error');
+                return;
+            }
+
+            // Store form data and show confirmation
+            currentFormData = {
+                product: product,
+                issue_type: issueType,
+                quantity: quantity,
+                date_detected: dateDetected,
+                remarks: remarks
+            };
+
+            const message = `Report ${quantity} unit(s) of ${product} as ${issueType}. Continue?`;
+            showConfirmModal(message);
+        });
+
+        async function submitConfirmed() {
+            if (!currentFormData) {
+                showToast("Error: No data to submit. Please try again.", 'error');
+                return;
+            }
+
+            const dataToSubmit = { ...currentFormData };
+            closeConfirmModal();
+
+            try {
+                const res = await fetch("/staff/report-damage", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(dataToSubmit)
+                });
+
+                const result = await res.json();
+
+                if (res.ok) {
+                    showToast(result.message || "Report submitted successfully!", 'success');
+                    document.getElementById('damageForm').reset();
+                    setTimeout(() => loadDamageReports(), 500);
+                } else {
+                    showToast(result.message || "Failed to submit report.", 'error');
+                }
+            } catch (error) {
+                console.error('Error submitting report:', error);
+                showToast("Network error. Please try again.", 'error');
+            }
+        }
+
+        async function loadDamageReports() {
+            try {
+                const res = await fetch("/staff/my-damage-reports");
+                const data = await res.json();
+                const tbody = document.getElementById("damageTable");
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No reports yet</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = "";
+                data.forEach(r => {
+                    const statusClass = r.status === 'pending' ? 'pending' :
+                        r.status === 'approved' ? 'approved' : 'rejected';
+                    const row = document.createElement("tr");
+                    row.className = 'fade-in';
+                    row.innerHTML = `
+                <td>${r.date}</td>
+                <td>${r.product}</td>
+                <td>${r.type}</td>
+                <td>${r.quantity}</td>
+                <td><span class="status ${statusClass}">${r.status}</span></td>
+            `;
+                    tbody.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Error loading damage reports:', error);
+                showToast('Failed to load reports.', 'error');
+            }
+        }
+
+        loadDamageReports();
+        loadProductStock();
+        window.addEventListener("pageshow", function (event) {
+            if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+                window.location.reload();
+            }
+        });
+    </script>
+</body>
+
+</html>

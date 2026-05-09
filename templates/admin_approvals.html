@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Admin | Approvals</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+            transition: .3s ease;
+        }
+
+        body {
+            background: #eef3fb;
+            color: #1f2937;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background:
+                radial-gradient(circle at top right, #60a5fa33, transparent 40%),
+                linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: white;
+            padding: 20px;
+            height: 100%;
+            position: fixed;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, .4);
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            padding: 20px 0;
+            background: #0f172a;
+            margin: -20px -20px 30px -20px;
+            color: white;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar ul li {
+            padding: 13px 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            color: white;
+        }
+
+        .sidebar ul li i {
+            font-size: 16px;
+        }
+
+        .sidebar ul li:hover {
+            background: #1e40af;
+            transform: translateX(6px);
+            color: white;
+        }
+
+        .sidebar ul li.active {
+            background: #1e40af;
+            color: white;
+        }
+
+        .sidebar ul li.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: #38bdf8;
+            border-radius: 0 8px 8px 0;
+            box-shadow: 0 0 10px #38bdf8;
+        }
+
+        .sidebar ul li.active i {
+            color: #38bdf8;
+            filter: drop-shadow(0 0 6px #38bdf8);
+        }
+
+        .sidebar .logout {
+            background: #dc2626;
+            margin-top: 40px;
+            color: white;
+        }
+
+        /* Main */
+        .main {
+            margin-left: 240px;
+            padding: 30px;
+            width: 100%;
+            animation: fade .6s ease;
+        }
+
+        @keyframes fade {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .main h1 {
+            font-size: 28px;
+            font-weight: 700;
+
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin: 10px 0 25px;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        th {
+            color: #64748b;
+            font-size: 13px;
+            padding: 14px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        tr:hover {
+            background: #f1f5ff;
+        }
+
+        tbody tr {
+            transition: all .25s ease;
+            position: relative;
+        }
+
+        tbody tr:hover {
+            background: linear-gradient(90deg, #eff6ff, #ffffff);
+            transform: translateX(6px);
+            box-shadow: -6px 0 0 #2563eb, 0 8px 18px rgba(37, 99, 235, .15);
+        }
+
+        td {
+            transition: color .25s ease;
+        }
+
+        tbody tr:hover td {
+            color: #1e40af;
+            font-weight: 500;
+        }
+
+        /* Buttons */
+        button {
+            border: none;
+            padding: 8px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: .3s;
+        }
+
+        .approve {
+            background: linear-gradient(135deg, #2563eb, #38bdf8);
+            color: white;
+            box-shadow: 0 6px 14px #2563eb55;
+        }
+
+        .reject {
+            background: linear-gradient(135deg, #dc2626, #f87171);
+            color: white;
+            box-shadow: 0 6px 14px #dc262655;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            opacity: .95;
+        }
+
+        button:active {
+            transform: scale(.95);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: white;
+            padding: 16px 20px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            min-width: 300px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            pointer-events: all;
+            animation: slideInRight .3s ease-out;
+        }
+
+        .toast.success {
+            border-left: 4px solid #22c55e;
+        }
+
+        .toast.success::before {
+            content: '✓';
+            color: #22c55e;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .toast.error {
+            border-left: 4px solid #ef4444;
+        }
+
+        .toast.error::before {
+            content: '✕';
+            color: #ef4444;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+        }
+
+        .toast.removing {
+            animation: slideOutRight .3s ease-out forwards;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, .5);
+            z-index: 9998;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
+            animation: slideDown .3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: #0f172a;
+            font-size: 18px;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-body textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .modal-body textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .modal-footer button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: .25s;
+        }
+
+        .modal-footer .btn-primary {
+            background: #dc2626;
+            color: white;
+        }
+
+        .modal-footer .btn-secondary {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        /* Row removal animation */
+        tbody tr.removing {
+            animation: slideOut .4s ease-out forwards;
+        }
+
+        @keyframes slideOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateX(-100%);
+            }
+        }
+
+        /* Approval counter badge */
+        .approval-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #22c55e;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-left: 6px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        /* Search filter */
+        .search-container {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-container input {
+            flex: 1;
+            max-width: 300px;
+            padding: 10px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            transition: .25s;
+        }
+
+        .search-container input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width:900px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Rejection Reason Modal -->
+    <div class="modal-overlay" id="rejectModalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Rejection Reason</h2>
+            </div>
+            <div class="modal-body">
+                <p style="color:#64748b; font-size:14px; margin-bottom:12px;">Please provide a reason for rejecting this
+                    request:</p>
+                <textarea id="rejectReason" placeholder="Enter rejection reason..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeRejectModal()">Cancel</button>
+                <button class="btn-primary" onclick="submitReject()">Reject</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal-overlay" id="confirmModalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="confirmTitle">Confirm Action</h2>
+            </div>
+            <div class="modal-body" id="confirmMessage" style="color:#64748b;">
+                Are you sure?
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeConfirmModal()">Cancel</button>
+                <button class="btn-primary" onclick="executeConfirm()" style="background:#2563eb;">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h2>Admin Panel</h2>
+            <ul>
+                <li onclick="goToPage('/admin/dashboard')">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </li>
+
+                <li onclick="goToPage('/admin/create-po-page')">
+                    <i class="fa-solid fa-file-circle-plus"></i> Create PO
+                </li>
+
+                <li onclick="goToPage('/admin/inventory')">
+                    <i class="fa-solid fa-boxes-stacked"></i> Inventory
+                </li>
+
+                <li class="active" onclick="goToPage('/admin/approvals')">
+                    <i class="fa-solid fa-circle-check"></i> Approvals<span class="approval-badge"
+                        id="approvalBadge">0</span>
+                </li>
+
+                <li onclick="goToPage('/admin/staff')">
+                    <i class="fa-solid fa-users"></i> Staff
+                </li>
+
+                <li onclick="goToPage('/admin/reports')">
+                    <i class="fa-solid fa-chart-pie"></i> Reports
+                </li>
+
+                <li onclick="goToPage('/admin/messages')">
+                    <i class="fa-solid fa-message"></i> Messages
+                </li>
+
+                <li onclick="goToPage('/inventory-dashboard')">
+                    <i class="fa-solid fa-chart-line"></i> Inventory Forecast
+                </li>
+                <li onclick="goToPage('/admin/logs')"><i class="fa-solid fa-clipboard-list"></i> Audit Logs</li>
+
+                <li class="logout" onclick="goToPage('/logout')">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <h1><i class="fa-solid fa-circle-check"></i> PENDING APPROVALS</h1>
+            <p class="subtitle">Review and approve staff inventory actions</p>
+
+            <!-- Search Filter -->
+            <div class="search-container">
+                <input type="text" id="searchFilter" placeholder="Search by staff name, product, or action type...">
+            </div>
+
+            <div class="table-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>REQUEST ID</th>
+                            <th>STAFF NAME</th>
+                            <th>ACTION TYPE</th>
+                            <th>PRODUCT NAME</th>
+                            <th>QUANTITY</th>
+                            <th>REASON</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="approvalTable"></tbody>
+                </table>
+            </div>
+        </main>
+
+    </div>
+
+    <script>
+        let confirmCallback = null;
+        let rejectId = null;
+        let allApprovals = [];
+
+        // ========== TOAST NOTIFICATION SYSTEM ==========
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span class="toast-message">${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('removing');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ========== CONFIRMATION MODAL ==========
+        function showConfirmModal(title, message, callback) {
+            document.getElementById('confirmTitle').innerText = title;
+            document.getElementById('confirmMessage').innerText = message;
+            confirmCallback = callback;
+            document.getElementById('confirmModalOverlay').classList.add('show');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModalOverlay').classList.remove('show');
+            confirmCallback = null;
+        }
+
+        function executeConfirm() {
+            if (confirmCallback) confirmCallback();
+            closeConfirmModal();
+        }
+
+        // ========== REJECTION REASON MODAL ==========
+        function openRejectModal(id) {
+            rejectId = id;
+            document.getElementById('rejectReason').value = '';
+            document.getElementById('rejectModalOverlay').classList.add('show');
+            document.getElementById('rejectReason').focus();
+        }
+
+        function closeRejectModal() {
+            document.getElementById('rejectModalOverlay').classList.remove('show');
+            rejectId = null;
+        }
+
+        function submitReject() {
+            const remark = document.getElementById('rejectReason').value.trim();
+            if (!remark) {
+                showToast('Please enter a rejection reason', 'error');
+                return;
+            }
+
+            // Capture ID before closing modal (which clears the global rejectId)
+            const idToReject = rejectId;
+            closeRejectModal();
+            submitRejectRequest(idToReject, remark);
+        }
+
+        // Close modals when clicking outside
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('confirmModalOverlay').addEventListener('click', (e) => {
+                if (e.target.id === 'confirmModalOverlay') closeConfirmModal();
+            });
+            document.getElementById('rejectModalOverlay').addEventListener('click', (e) => {
+                if (e.target.id === 'rejectModalOverlay') closeRejectModal();
+            });
+        });
+
+        // ========== UPDATE APPROVAL BADGE ==========
+        function updateApprovalBadge() {
+            const pendingCount = allApprovals.filter(r => !r.status || r.status === 'pending').length;
+            document.getElementById('approvalBadge').innerText = pendingCount;
+        }
+
+        // ========== LOAD PENDING APPROVALS ==========
+        function loadApprovals() {
+            fetch("/admin/pending-approvals")
+                .then(res => res.json())
+                .then(data => {
+                    allApprovals = data;
+                    updateApprovalBadge();
+                    renderApprovals(data);
+                    showToast(`${data.length} pending approval(s)`, 'info');
+                })
+                .catch(error => {
+                    showToast('Failed to load approvals', 'error');
+                });
+        }
+
+        function renderApprovals(data) {
+            let rows = "";
+            data.forEach(r => {
+                rows += `
+        <tr data-id="${r.id}" data-staff="${r.staff_name}" data-type="${r.type}" data-item="${r.item}">
+            <td>${r.id}</td>
+            <td>${r.staff_name}</td>
+            <td>${r.type.charAt(0).toUpperCase() + r.type.slice(1)}</td>
+            <td>${r.item}</td>
+            <td>${r.quantity}</td>
+            <td>${r.reason || "—"}</td>
+
+            <td>
+                <button class="approve" onclick="approveWithConfirm(${r.id})">Approve</button>
+                <button class="reject" onclick="openRejectModal(${r.id})">Reject</button>
+            </td>
+        </tr>`;
+            });
+            document.getElementById("approvalTable").innerHTML = rows;
+        }
+
+        // ========== APPROVE WITH CONFIRMATION ==========
+        function approveWithConfirm(id) {
+            const row = document.querySelector(`tr[data-id="${id}"]`);
+            const staffName = row.dataset.staff;
+            const item = row.dataset.item;
+            const type = row.dataset.type;
+
+            showConfirmModal(
+                'Approve Request',
+                `Approve ${type} request for ${item} by ${staffName}?`,
+                () => submitApprove(id)
+            );
+        }
+
+        function submitApprove(id) {
+            fetch(`/admin/approve/${id}`, { method: "POST" })
+                .then(async res => {
+                    if (!res.ok) {
+                        let msg = 'Failed to approve request';
+                        try { const d = await res.json(); msg = d.message || msg; } catch (e) { }
+                        throw new Error(msg);
+                    }
+                    return res;
+                })
+                .then(() => {
+                    const row = document.querySelector(`tr[data-id="${id}"]`);
+                    if (row) {
+                        row.classList.add('removing');
+                        showToast('Request approved successfully!', 'success');
+                        setTimeout(() => {
+                            row.remove();
+                            allApprovals = allApprovals.filter(r => r.id !== id);
+                            updateApprovalBadge();
+                        }, 400);
+                    } else {
+                        loadApprovals();
+                    }
+                })
+                .catch(error => {
+                    showToast(error.message || 'Failed to approve request', 'error');
+                });
+        }
+
+        // ========== REJECT REQUEST ==========
+        function submitRejectRequest(id, remark) {
+            fetch(`/admin/reject/${id}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ remark: remark })
+            })
+                .then(async res => {
+                    if (!res.ok) {
+                        let msg = 'Failed to reject request';
+                        try { const d = await res.json(); msg = d.message || msg; } catch (e) { }
+                        throw new Error(msg);
+                    }
+                    return res;
+                })
+                .then(() => {
+                    const row = document.querySelector(`tr[data-id="${id}"]`);
+                    if (row) {
+                        row.classList.add('removing');
+                        showToast('Request rejected successfully!', 'success');
+                        setTimeout(() => {
+                            row.remove();
+                            allApprovals = allApprovals.filter(r => r.id !== id);
+                            updateApprovalBadge();
+                        }, 400);
+                    } else {
+                        loadApprovals();
+                    }
+                })
+                .catch(error => {
+                    showToast(error.message || 'Failed to reject request', 'error');
+                });
+        }
+
+        // ========== SEARCH FILTER ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            loadApprovals();
+
+            document.getElementById('searchFilter').addEventListener('keyup', function () {
+                const searchValue = this.value.toLowerCase();
+                const rows = document.querySelectorAll('#approvalTable tr');
+
+                rows.forEach(row => {
+                    const staff = row.dataset.staff.toLowerCase();
+                    const type = row.dataset.type.toLowerCase();
+                    const item = row.dataset.item.toLowerCase();
+
+                    const match = staff.includes(searchValue) ||
+                        type.includes(searchValue) ||
+                        item.includes(searchValue);
+
+                    row.style.display = match ? '' : 'none';
+                });
+            });
+        });
+
+        function goToPage(page) {
+            window.location.href = page;
+        }
+
+        window.addEventListener("pageshow", function (event) {
+            if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+                window.location.reload();
+            }
+        });
+    </script>
+</body>
+
+</html>

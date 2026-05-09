@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Staff Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Arial, sans-serif;
+      transition: .3s ease;
+    }
+
+    body {
+      background: #eef3fb;
+      color: #1f2937;
+    }
+
+    .container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* LAYOUT */
+
+    .sidebar {
+      width: 240px;
+      background:
+        radial-gradient(circle at top right, #60a5fa33, transparent 40%),
+        linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: white;
+      padding: 20px;
+      position: fixed;
+      height: 100%;
+      box-shadow: 4px 0 20px rgba(0, 0, 0, .4);
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      font-size: 22px;
+      margin-bottom: 30px;
+      color: white;
+      font-weight: 600;
+    }
+
+    .sidebar ul {
+      list-style: none;
+    }
+
+    .sidebar li {
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+
+
+    .siderbar li i {
+      font-size: 16px;
+    }
+
+    .sidebar li:hover {
+      background: #1e40af;
+      transform: translateX(6px);
+    }
+
+    .sidebar li.active {
+      background: #2563eb;
+    }
+
+    .sidebar li.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 4px;
+      height: 100%;
+      background: #38bdf8;
+      border-radius: 0 8px 8px 0;
+      box-shadow: 0 0 10px #38bdf8;
+    }
+
+    .sidebar li.active i {
+      color: #38bdf8;
+      filter: drop-shadow(0 0 6px #38bdf8);
+    }
+
+    .sidebar-badge {
+      background: #22c55e;
+      color: white;
+      font-size: 11px;
+      font-weight: bold;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      right: 15px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      top: 50%;
+      transform: translateY(-50%);
+      animation: blink 1.5s infinite ease-in-out;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    .logout {
+      background: #dc2626 !important;
+      margin-top: 40px;
+    }
+
+    .main {
+      margin-left: 240px;
+      padding: 30px;
+      width: 100%;
+      animation: fade .6s ease;
+    }
+
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: white;
+      padding: 22px;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, .08);
+    }
+
+    .card.myrequests {
+      border-left: 5px solid #2563eb;
+    }
+
+    .card.stock {
+      border-left: 5px solid #05eb15;
+    }
+
+    .card.low {
+      border-left: 5px solid #f59e0b;
+    }
+
+    .card.near-expiry {
+      border-left: 5px solid #dc2626;
+    }
+
+    .card h3 {
+      font-size: 14px;
+      color: gray;
+    }
+
+    .card p {
+      font-size: 28px;
+      font-weight: 700;
+      margin-top: 8px;
+      color: #1e40af;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, .2);
+    }
+
+    .section {
+      background: white;
+      padding: 22px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, .08);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    th {
+      color: #64748b;
+      padding: 12px;
+      border-bottom: 2px solid #e5e7eb;
+
+    }
+
+    td {
+      padding: 14px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: center;
+    }
+
+    tr:hover {
+      background: #f1f5ff;
+      transform: scale(1.01);
+    }
+
+
+    .status-pending {
+      color: orange;
+      font-weight: bold;
+    }
+
+    .status-approved {
+      color: green;
+      font-weight: bold;
+    }
+
+    button {
+      padding: 6px 16px;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .approve {
+      background: green;
+      color: white;
+    }
+
+    .reject {
+      background: red;
+      color: white;
+    }
+
+    button:hover {
+      opacity: .85;
+    }
+
+
+    /* Toast Notifications */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: white;
+      padding: 16px 20px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      min-width: 280px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      padding: 16px 24px;
+      border-radius: 12px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      min-width: 300px;
+      border-left: 6px solid #3b82f6;
+      animation: slideInR 0.3s ease-out;
+      transition: all 0.3s ease;
+      color: #1f2937;
+    }
+
+    .toast.success {
+      border-left-color: #22c55e;
+    }
+
+    .toast.error {
+      border-left-color: #ef4444;
+    }
+
+    .toast.removing {
+      opacity: 0;
+      transform: translateX(20px);
+    }
+
+    @keyframes slideInR {
+      from {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Card Animation */
+    .card {
+      animation: fadeInUp 0.5s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Row Animation */
+    tbody tr {
+      animation: slideInLeft 0.3s ease-out;
+    }
+
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #94a3b8;
+    }
+
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+      animation: bounce 2s infinite;
+    }
+
+    .empty-state h3 {
+      color: #475569;
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    @keyframes bounce {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    /* ===== Modal ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 9998;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 8px;
+      padding: 30px;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      animation: slideDown 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateY(-50px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-header {
+      margin-bottom: 20px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      color: #0f172a;
+    }
+
+    .modal-body {
+      margin-bottom: 20px;
+      color: #475569;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .modal-footer button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .modal-btn-primary {
+      background: #0f172a;
+      color: white;
+    }
+
+    @media(max-width:900px) {
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media(max-width:600px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="sidebar">
+      <h2>STAFF PANEL</h2>
+      <ul>
+        <li class="active" onclick="goToPage('/staff/dashboard')">
+          <i class="fa-solid fa-chart-line"></i>Dashboard
+        </li>
+        <li onclick="goToPage('/staff/update-stock-page')">
+          <i class="fa-solid fa-warehouse"></i>
+          Stock Update
+        </li>
+        <li onclick="goToPage('/staff/receive-goods')">
+          <i class="fa-solid fa-truck-ramp-box"></i>Receive Goods
+        </li>
+        <li onclick="goToPage('/staff/issue')">
+          <i class="fa-solid fa-box-open"></i>Customer Sales
+        </li>
+        <li onclick="goToPage('/staff/expiry')">
+          <i class="fa-solid fa-clock"></i>Expiry & Damage
+        </li>
+        <li onclick="goToPage('/staff/requests')">
+          <i class="fa-solid fa-list"></i>My Requests
+        </li>
+       
+        <li onclick="goToPage('/staff/messages')">
+          <i class="fa-solid fa-envelope"></i>Messages
+          <span id="messagesBadge" class="sidebar-badge" style="display:none;">0</span>
+        </li>
+        <li class="logout" onclick="goToPage('/logout')">
+          <i class="fa-solid fa-sign-out-alt"></i>Logout
+        </li>
+      </ul>
+    </div>
+
+    <main class="main">
+      <div class="topbar">
+        <h2><i class="fa-solid fa-chart-line"></i> STAFF DASHBOARD</h2>
+      </div>
+
+      <div class="cards">
+        <div class="card stock">
+          <h3>CURRENT STOCK</h3>
+          <p id="currentStock">0</p>
+        </div>
+        <div class="card low" onclick="showLowStockDetails()" style="cursor: pointer;">
+          <h3>LOW STOCK ALERTS</h3>
+          <p id="lowStock">0</p>
+        </div>
+        <div class="modal-overlay" id="lowStockModalOverlay">
+          <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+              <h2>Low Stock Products (< 10 units)</h2>
+            </div>
+            <div class="modal-body">
+              <table style="width: 100%; text-align: left;">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Qty</th>
+                    <th>Unit</th>
+                  </tr>
+                </thead>
+                <tbody id="lowStockTableBody">
+                  <!-- Dynamic rows -->
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+              <button class="modal-btn-primary" onclick="closeLowStockModal()">Close</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card near-expiry" onclick="showNearExpiryDetails()" style="cursor: pointer;">
+          <h3>NEAR EXPIRY </h3>
+          <p id="nearExpiry">0</p>
+        </div>
+
+        <!-- Near Expiry Details Modal -->
+        <div class="modal-overlay" id="nearExpiryModalOverlay">
+          <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+              <h2>Near Expiry Products (Next 7 Days)</h2>
+            </div>
+            <div class="modal-body">
+              <table style="width: 100%; text-align: left;">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Qty</th>
+                    <th>Expiry Date</th>
+                  </tr>
+                </thead>
+                <tbody id="nearExpiryTableBody">
+                  <!-- Dynamic rows -->
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+              <button class="modal-btn-primary" onclick="closeNearExpiryModal()">Close</button>
+            </div>
+          </div>
+        </div>
+        <div class="card myrequests">
+          <h3>MY REQUESTS</h3>
+          <p id="myRequests">0</p>
+        </div>
+      </div>
+
+
+      <div class="section">
+        <h3>RECENT TRANSACTIONS</h3><br>
+        <table>
+          <thead>
+            <tr>
+              <th>ITEM</th>
+              <th>TYPE</th>
+              <th>QUANTITY</th>
+              <th>TOTAL COST</th>
+              <th>DATE</th>
+            </tr>
+          </thead>
+          <tbody id="transactionTable">
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+  </div>
+  <script>
+    // ========== TOAST NOTIFICATION SYSTEM ==========
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `<span class="toast-message">${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('removing');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // ========== SMOOTH NUMBER ANIMATION WITH RAF ==========
+    function animateNumber(id, targetValue) {
+      const element = document.getElementById(id);
+      if (!element) return;
+
+      let currentValue = 0;
+      const duration = 1000; // 1 second animation
+      const startTime = performance.now();
+
+      function easeOutQuad(t) {
+        return 1 - (1 - t) * (1 - t);
+      }
+
+      function animate(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = easeOutQuad(progress);
+
+        currentValue = Math.floor(targetValue * eased);
+        element.innerText = currentValue;
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          element.innerText = targetValue;
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // ========== LOAD DASHBOARD DATA WITH ERROR HANDLING ==========
+    function loadDashboardData() {
+      fetch("/staff/dashboard-data")
+        .then(res => {
+          if (!res.ok) throw new Error('Failed to fetch dashboard data');
+          return res.json();
+        })
+        .then(data => {
+          animateNumber("currentStock", data.stock || 0);
+          animateNumber("lowStock", data.low_stock || 0);
+          animateNumber("nearExpiry", data.near_expiry || 0);
+          animateNumber("myRequests", data.my_requests || 0);
+
+          // Update Messages Badge
+          const mBadge = document.getElementById('messagesBadge');
+          if (data.unread_messages > 0) {
+            mBadge.innerText = data.unread_messages;
+            mBadge.style.display = 'flex';
+          } else {
+            mBadge.style.display = 'none';
+          }
+
+          showToast('Dashboard loaded successfully', 'success');
+        })
+        .catch(error => {
+          console.error('Error loading dashboard:', error);
+          showToast('Failed to load dashboard data. Please refresh the page.', 'error');
+          // Set default values on error
+          document.getElementById("currentStock").innerText = '0';
+          document.getElementById("lowStock").innerText = '0';
+          document.getElementById("nearExpiry").innerText = '0';
+          document.getElementById("myRequests").innerText = '0';
+        });
+    }
+
+    // ========== LOAD TRANSACTIONS WITH ERROR HANDLING & EMPTY STATE ==========
+    function reloadTransactions() {
+      // Fetch both approved transactions and my requests to show a full picture
+      Promise.all([
+        fetch("/staff/recent-transactions").then(res => res.json()),
+        fetch("/staff/my-requests").then(res => res.json())
+      ])
+        .then(([approved, requests]) => {
+          const tbody = document.getElementById("transactionTable");
+
+          // Combine and filter for only issued and received
+          // We normalize the requests data to match the transactions format where possible
+          const normalizedRequests = (requests || [])
+            .filter(r => r.type === 'issued' || r.type === 'received')
+            .map(r => ({
+              product: r.product,
+              type: r.type,
+              quantity: r.quantity,
+              date: r.date,
+              cost: r.cost, // Might be undefined
+              status: r.status // Add status for clarity
+            }));
+
+          const normalizedApproved = (approved || []).map(t => ({ ...t, status: 'approved' }));
+
+          // Merge and de-duplicate (by product, type, quantity, and date)
+          let combined = [...normalizedApproved, ...normalizedRequests];
+
+          // Simple de-duplication
+          const seen = new Set();
+          combined = combined.filter(item => {
+            const key = `${item.product}-${item.type}-${item.quantity}-${item.date}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          });
+
+          // Sort by date descending
+          combined.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+          // Limit to top 5
+          const displayItems = combined.slice(0, 5);
+
+          // Empty state handling
+          if (displayItems.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="5">
+                  <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <h3>No Transactions Yet</h3>
+                    <p>Your recent transactions will appear here</p>
+                  </div>
+                </td>
+              </tr>
+            `;
+            return;
+          }
+
+          let rows = "";
+          displayItems.forEach(t => {
+            const statusStyle = t.status === 'pending' ? 'color: orange;' :
+              t.status === 'rejected' ? 'color: red;' : 'color: green;';
+
+            rows += `
+              <tr>
+                <td>${t.product || 'N/A'}</td>
+                <td>
+                  ${t.type || 'N/A'} 
+                  <span style="font-size: 10px; ${statusStyle}">(${t.status.toUpperCase()})</span>
+                </td>
+                <td>${t.quantity || '0'}</td>
+                <td>₹${t.cost ? parseFloat(t.cost).toFixed(2) : '0.00'}</td>
+                <td>${t.date || 'N/A'}</td>
+              </tr>`;
+          });
+          tbody.innerHTML = rows;
+        })
+        .catch(error => {
+          console.error('Error loading transactions:', error);
+          const tbody = document.getElementById("transactionTable");
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5">
+                <div class="empty-state">
+                  <div class="empty-state-icon">⚠️</div>
+                  <h3>Unable to Load Transactions</h3>
+                  <p>Please refresh the page or try again later</p>
+                </div>
+              </td>
+            </tr>
+          `;
+          showToast('Failed to load transactions. Please try again.', 'error');
+        });
+    }
+
+    // ========== NEAR EXPIRY details MODAL ==========
+    function showNearExpiryDetails() {
+      fetch("/staff/near-expiry-products")
+        .then(res => res.json())
+        .then(data => {
+          const tbody = document.getElementById("nearExpiryTableBody");
+          if (data.length === 0) {
+            tbody.innerHTML = "<tr><td colspan='4' style='text-align:center;'>No products near expiry</td></tr>";
+          } else {
+            let rows = "";
+            data.forEach(p => {
+              rows += `
+                            <tr>
+                                <td>${p.name}</td>
+                                <td>${p.category}</td>
+                                <td>${p.quantity}</td>
+                                <td style="color:red; font-weight:bold;">${p.expiry_date}</td>
+                            </tr>
+                        `;
+            });
+            tbody.innerHTML = rows;
+          }
+          document.getElementById("nearExpiryModalOverlay").classList.add("show");
+        })
+        .catch(error => {
+          showToast('Failed to load near expiry products', 'error');
+        });
+    }
+
+    function closeNearExpiryModal() {
+      document.getElementById("nearExpiryModalOverlay").classList.remove("show");
+    }
+
+    // ========== LOW STOCK MODAL ==========
+    function showLowStockDetails() {
+      fetch("/staff/low-stock-products")
+        .then(res => res.json())
+        .then(data => {
+          const tbody = document.getElementById("lowStockTableBody");
+          if (data.length === 0) {
+            tbody.innerHTML = "<tr><td colspan='4' style='text-align:center;'>No low stock products</td></tr>";
+          } else {
+            let rows = "";
+            data.forEach(p => {
+              rows += `
+                <tr>
+                  <td>${p.name}</td>
+                  <td>${p.category}</td>
+                  <td style="color:orange; font-weight:bold;">${p.quantity}</td>
+                  <td>${p.unit}</td>
+                </tr>
+              `;
+            });
+            tbody.innerHTML = rows;
+          }
+          document.getElementById("lowStockModalOverlay").classList.add("show");
+        })
+        .catch(error => {
+          showToast('Failed to load low stock products', 'error');
+        });
+    }
+
+    function closeLowStockModal() {
+      document.getElementById("lowStockModalOverlay").classList.remove("show");
+    }
+
+    // Close modal on overlay click
+    document.getElementById('lowStockModalOverlay').addEventListener('click', (e) => {
+      if (e.target.id === 'lowStockModalOverlay') closeLowStockModal();
+    });
+
+    // Close modal on overlay click
+    document.getElementById('nearExpiryModalOverlay').addEventListener('click', (e) => {
+      if (e.target.id === 'nearExpiryModalOverlay') closeNearExpiryModal();
+    });
+
+    // ========== PAGE INITIALIZATION ==========
+    document.addEventListener('DOMContentLoaded', () => {
+      loadDashboardData();
+      reloadTransactions();
+    });
+
+    // Reload transactions every 10 seconds for real-time updates
+    setInterval(reloadTransactions, 10000);
+
+    function goToPage(url) {
+      window.location.href = url;
+    }
+    window.addEventListener("pageshow", function (event) {
+      if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+        window.location.reload();
+      }
+    });
+  </script>
+</body>
+
+</html>
