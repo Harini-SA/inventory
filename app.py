@@ -1176,47 +1176,6 @@ def my_damage_reports():
     )
 
 
-# --- Automated Order Fulfilment ---
-@app.route("/staff/place-order", methods=["POST"])
-@staff_required
-def place_order():
-    data = request.json
-    purpose = data.get("purpose", "Not specified")
-    product = Product.query.get(data["product_id"])
-    if not product or product.quantity < data["quantity"]:
-        return jsonify({"status": "failed", "message": "Insufficient stock"}), 400
-
-    # Create order in pending status - stock is NOT deducted yet
-    order = Order(
-        product_id=product.id,
-        staff_id=session["user_id"],
-        quantity=data["quantity"],
-        status="pending",
-    )
-    db.session.add(order)
-    db.session.add(
-        InventoryReport(
-            product_name=product.name,
-            category=product.category,
-            quantity=data["quantity"],
-            type="requisition",
-            status="pending",
-            staff_id=session["user_id"],
-            reason=f"Staff Requisition. Purpose: {purpose}",
-            cost=data["quantity"] * product.selling_price,
-        )
-    )
-    db.session.commit()
-    return jsonify({"status": "pending", "message": "Requisition submitted for approval"})
-
-
-
-@app.route("/staff/place-order-page")
-@staff_required
-def place_order_page():
-    return render_template("place_order.html")
-
-
 @app.route("/staff/my-orders")
 @staff_required
 def my_orders():
