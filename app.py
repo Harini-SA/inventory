@@ -267,40 +267,6 @@ def register():
     return render_template("register.html")
 
 
-# --- Registration ---
-@app.route("/register", methods=["GET", "POST"])
-def register():
-    if request.method == "POST":
-        username = request.form.get("username", "").strip()
-        email = request.form.get("email", "").strip()
-        password = request.form.get("password", "")
-
-        if not username or not email or not password:
-            return render_template("register.html", error="All fields are required")
-
-        if User.query.filter_by(username=username).first():
-            return render_template("register.html", error="Username already taken")
-
-        if email and User.query.filter_by(email=email).first():
-            return render_template("register.html", error="Email already registered")
-
-        new_user = User(
-            username=username,
-            email=email,
-            password=generate_password_hash(password),
-            role="staff",
-            status="active",
-        )
-        db.session.add(new_user)
-        db.session.commit()
-
-        log_activity("Register", f"New staff registered: {username}")
-
-        return redirect("/login?registered=1")
-
-    return render_template("register.html")
-
-
 # --- Admin Panel Routes ---
 @app.route("/admin/dashboard")
 @admin_required
