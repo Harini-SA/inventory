@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register | Inventory System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { height: 100vh; background: linear-gradient(135deg, #4e73df, #1cc88a); display: flex; justify-content: center; align-items: center; }
+        .register-wrapper { background: white; width: 900px; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.15); display: flex; }
+        .register-visual { flex: 1; background: #f1f6ff; display: flex; align-items: center; justify-content: center; }
+        .register-visual img { width: 85%; }
+        .register-box { flex: 1; padding: 60px; }
+        .register-box h2 { margin-bottom: 30px; font-size: 28px; color: #1e3a8a; }
+        .register-box input { width: 100%; padding: 14px; margin-bottom: 18px; border-radius: 10px; border: 1px solid #ccc; font-size: 15px; }
+        button { width: 100%; padding: 14px; background: #2563eb; border: none; color: white; border-radius: 10px; font-size: 16px; cursor: pointer; transition: .3s; }
+        button:hover { transform: translateY(-2px); background: #1e40af; }
+        #error { color: #dc2626; margin-top: 15px; display: none; }
+        .login-link { margin-top: 20px; text-align: center; font-size: 14px; color: #374151; }
+        .login-link a { color: #2563eb; text-decoration: none; }
+        .login-link a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="register-wrapper">
+        <div class="register-visual">
+            <img src="{{ url_for('static', filename='bg.jpg') }}" alt="Register illustration">
+        </div>
+        <div class="register-box">
+            <h2>📦 Create Account</h2>
+            <form id="registerForm" method="post" action="/register">
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" name="username" id="username" required placeholder="Choose a username">
+                </div>
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" name="email" id="email" required placeholder="you@example.com">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" name="password" id="password" required placeholder="Create a password">
+                </div>
+                <button type="submit">Create Account</button>
+            </form>
+            <p id="error" style="color:red;margin-top:15px;display:none"></p>
+            <p class="login-link">Already have an account? <a href="/login">Log in</a></p>
+        </div>
+    </div>
+</body>
+</html>
