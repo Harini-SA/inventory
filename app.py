@@ -146,6 +146,35 @@ class AuditLog(db.Model):
     user = db.relationship("User", backref=db.backref("audit_logs", lazy=True))
 
 
+# --- Seed demo users for demo/recruiter access ---
+def seed_demo_users():
+    """Create demo accounts if no users exist yet."""
+    with app.app_context():
+        db.create_all()
+        if not User.query.first():
+            demo_staff = User(
+                username="demo",
+                email="demo@inventory.demo",
+                password=generate_password_hash("demo123"),
+                role="staff",
+                status="active",
+            )
+            demo_admin = User(
+                username="admin",
+                email="admin@inventory.demo",
+                password=generate_password_hash("admin123"),
+                role="admin",
+                status="active",
+            )
+            db.session.add_all([demo_staff, demo_admin])
+            db.session.commit()
+            print("Demo users seeded: demo/demo123 (staff), admin/admin123 (admin)")
+
+
+# Create demo accounts on app startup
+seed_demo_users()
+
+
 def log_activity(action, details):
     """Utility function to log user actions for auditing."""
     user_id = session.get("user_id")
